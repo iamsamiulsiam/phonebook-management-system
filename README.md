@@ -60,6 +60,6 @@ Algorithms Lab (CSE214), Section 70_I — Daffodil International University
 
 - Md. Samiul Islam (253-15-394) — Overall Coordination
 - Nishat Zerin (253-15-275)
-- Shanzida Islam Trisha (253-15-940)
+- Sanzida Islam Trisha (253-15-940)
 - Kazi Jubayet Kabir (253-15-497)
 - SM Abir Hasan (253-15-257)
