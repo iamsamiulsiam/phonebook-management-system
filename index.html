@@ -58,6 +58,7 @@
         <button class="icon-btn" id="themeBtn" title="Switch theme" aria-label="Switch theme">
           <svg viewBox="0 0 24 24" id="themeIcon"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
         </button>
+        <button class="btn-filled" id="authBtn" title="Sign in with Google to sync contacts" style="height:36px;padding:0 14px;font-size:13px;border-radius:99px;white-space:nowrap">Sign in</button>
         <button class="profile-btn" id="profileBtn" title="Project info" aria-label="Project info">SI</button>
       </div>
     </header>
@@ -297,7 +298,111 @@
   </div>
 
   <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="script.js"></script>
+  <script>
+let cloudUser = null;
+let cloudTimer = null;
+let cloudUnsub = null;
+let applyingCloud = false;
+
+/* ============ Firebase cloud sync ============ */
+const firebaseConfig = {
+  "apiKey": "AIzaSyD5ZfNDmZkA-L8d-zKHjU0_ESEbHKjYA5E",
+  "authDomain": "phonebook-78d9c.firebaseapp.com",
+  "projectId": "phonebook-78d9c",
+  "storageBucket": "phonebook-78d9c.firebasestorage.app",
+  "messagingSenderId": "1064057516862",
+  "appId": "1:1064057516862:web:70625d8addf43a65a5326f"
+};
+
+function scheduleCloudSave() {
+  if (!cloudUser || applyingCloud || typeof firebase === "undefined") return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => {
+    firebase.firestore().collection("users").doc(cloudUser.uid).set({
+      contacts: state.contacts,
+      deleted: state.deleted,
+      recentCalls: state.recentCalls,
+      nextId: state.nextId,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => toast("Cloud save failed. Check your connection."));
+  }, 600);
+}
+
+function updateAuthBtn(user) {
+  const btn = $("authBtn");
+  if (!btn) return;
+  if (user) {
+    btn.textContent = initials(user.displayName || user.email || "U");
+    btn.title = (user.email || "Signed in") + " — click to sign out";
+  } else {
+    btn.textContent = "Sign in";
+    btn.title = "Sign in with Google to sync contacts";
+  }
+}
+
+if (typeof firebase !== "undefined") {
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  $("authBtn").onclick = () => {
+    if (auth.currentUser) {
+      if (confirm("Sign out? Your contacts stay saved in your Google account.")) auth.signOut();
+    } else {
+      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+        .catch(e => toast("Sign-in failed: " + e.message));
+    }
+  };
+
+  auth.onAuthStateChanged(user => {
+    cloudUser = user;
+    updateAuthBtn(user);
+    if (cloudUnsub) { cloudUnsub(); cloudUnsub = null; }
+    if (!user) return;
+    toast("Signed in as " + (user.displayName || user.email));
+    const ref = db.collection("users").doc(user.uid);
+    cloudUnsub = ref.onSnapshot(snap => {
+      if (!snap.exists) {
+        ref.set({
+          contacts: state.contacts,
+          deleted: state.deleted,
+          recentCalls: state.recentCalls,
+          nextId: state.nextId,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(() => toast("Cloud save failed. Check your connection."));
+        return;
+      }
+      const data = snap.data();
+      if (!Array.isArray(data.contacts)) return;
+      const incoming = {
+        contacts: data.contacts,
+        deleted: Array.isArray(data.deleted) ? data.deleted : [],
+        recentCalls: Array.isArray(data.recentCalls) ? data.recentCalls : [],
+        nextId: data.nextId || 1
+      };
+      if (JSON.stringify(incoming) === JSON.stringify(state)) return;
+      applyingCloud = true;
+      state = incoming;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { }
+      applyingCloud = false;
+      render();
+    }, () => toast("Could not load cloud contacts."));
+  });
+} else {
+  const btn = $("authBtn");
+  if (btn) { btn.disabled = true; btn.title = "Cloud sync unavailable offline"; }
+}
+
+const _localSave = save;
+save = function () {
+  _localSave();
+  scheduleCloudSave();
+};
+  </script>
 </body>
 
 </html>
