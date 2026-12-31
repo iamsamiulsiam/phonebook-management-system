@@ -1,265 +1,796 @@
-<!doctypehtml>
-    <html lang=en>
+<!doctype html>
+<html lang="en">
 
-    <head>
-        <meta charset=utf-8>
-        <meta content="width=device-width,initial-scale=1" name=viewport>
-        <title>Phonebook in C — Running in Your Browser (WebAssembly)</title>
-        <style>
-            * {
-                box-sizing: border-box
-            }
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafd" id="themeColorMeta">
+  <title>Contacts (C WebAssembly) — Phonebook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-shell: #f8fafd;
+      --bg-sheet: #ffffff;
+      --surface-1: #f0f4f9;
+      --surface-2: #e9eef6;
+      --surface-3: #dde3ea;
+      --line: #e0e3e7;
+      --outline: #c4c7c5;
+      --outline-strong: #747775;
 
-            body {
-                margin: 0;
-                padding: 24px 16px 40px;
-                font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-                background: linear-gradient(160deg, #071527 0, #0a2240 55%, #062a3a 100%);
-                color: #e6f2fb;
-                min-height: 100vh
-            }
+      --txt: #1f1f1f;
+      --txt-2: #444746;
+      --txt-mut: #5e5e5e;
 
-            .wrap {
-                max-width: 860px;
-                margin: 0 auto
-            }
+      --primary: #0b57d0;
+      --primary-hover: #0842a0;
+      --primary-container: #c2e7ff;
+      --on-primary: #ffffff;
+      --on-primary-container: #001d35;
 
-            h1 {
-                font-size: 1.55rem;
-                margin: 0 0 6px;
-                color: #fff
-            }
+      --green-bg: #c4eed0;
+      --green: #146c2e;
 
-            h1 .cyan {
-                color: #22d3ee
-            }
+      --term-bg: #1e1f20;
+      --term-bar: #282a2c;
+      --term-border: #3c4043;
+      --term-txt: #e3e3e3;
+      --term-echo: #a8c7fa;
+      --term-sys: #fdd663;
+      --term-prompt: #6dd58c;
 
-            .sub {
-                color: #a9c6de;
-                margin: 0 0 4px;
-                line-height: 1.55;
-                font-size: .98rem
-            }
+      --shadow-1: 0 1px 2px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .1);
+      --shadow-2: 0 4px 16px rgba(0, 0, 0, .12), 0 1px 4px rgba(0, 0, 0, .08);
 
-            .credit {
-                color: #7fa6c4;
-                font-size: .88rem;
-                margin: 0 0 18px
-            }
+      --font: "Google Sans", "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+    }
 
-            .howto {
-                background: rgba(34, 211, 238, .08);
-                border: 1px solid rgba(34, 211, 238, .35);
-                border-radius: 12px;
-                padding: 12px 16px;
-                margin-bottom: 16px;
-                font-size: .94rem;
-                line-height: 1.65;
-                color: #d7ecfa
-            }
+    [data-theme="dark"] {
+      --bg-shell: #131314;
+      --bg-sheet: #1e1f20;
+      --surface-1: #282a2c;
+      --surface-2: #333537;
+      --surface-3: #3c4043;
+      --line: #343638;
+      --outline: #444746;
+      --outline-strong: #8e918f;
 
-            .howto b {
-                color: #67e8f9
-            }
+      --txt: #e3e3e3;
+      --txt-2: #c4c7c5;
+      --txt-mut: #9aa0a6;
 
-            .howto code {
-                background: rgba(0, 0, 0, .45);
-                border: 1px solid rgba(103, 232, 249, .35);
-                border-radius: 5px;
-                padding: 0 6px;
-                font-family: Consolas, "Courier New", monospace;
-                color: #a5f3fc;
-                font-size: .9em
-            }
+      --primary: #a8c7fa;
+      --primary-hover: #d3e3fd;
+      --primary-container: #004a77;
+      --on-primary: #062e6f;
+      --on-primary-container: #c2e7ff;
 
-            .term-window {
-                background: #0b1220;
-                border: 1px solid #1e3a5f;
-                border-radius: 14px;
-                box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
-                overflow: hidden
-            }
+      --green-bg: #0f5223;
+      --green: #6dd58c;
 
-            .term-bar {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                background: #0f1d33;
-                padding: 10px 14px;
-                border-bottom: 1px solid #1e3a5f
-            }
+      --term-bg: #0d0e0f;
+      --term-bar: #1a1b1d;
+      --term-border: #343638;
+      --term-txt: #e3e3e3;
+      --term-echo: #a8c7fa;
+      --term-sys: #fdd663;
+      --term-prompt: #6dd58c;
 
-            .dot {
-                width: 12px;
-                height: 12px;
-                border-radius: 50%
-            }
+      --shadow-1: 0 1px 3px rgba(0, 0, 0, .4);
+      --shadow-2: 0 6px 20px rgba(0, 0, 0, .5);
+    }
 
-            .dot.r {
-                background: #f87171
-            }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-            .dot.y {
-                background: #fbbf24
-            }
+    body {
+      font-family: var(--font);
+      background: var(--bg-shell);
+      color: var(--txt);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
 
-            .dot.g {
-                background: #34d399
-            }
+    svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      display: block;
+      flex-shrink: 0;
+    }
 
-            .term-title {
-                margin-left: 8px;
-                color: #9fc3e0;
-                font-size: .88rem;
-                font-family: Consolas, monospace
-            }
+    /* Top App Bar matching index.html */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 64px;
+      padding: 8px 20px;
+      background: var(--bg-shell);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-            #terminal {
-                height: 480px;
-                overflow-y: auto;
-                padding: 16px 18px;
-                font-family: Consolas, "Courier New", monospace;
-                font-size: 15px;
-                line-height: 1.5;
-                color: #d9f99d;
-                white-space: pre-wrap;
-                word-break: break-word;
-                cursor: text
-            }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
 
-            #terminal .echo {
-                color: #67e8f9;
-                font-weight: 700
-            }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      padding: 4px 8px 4px 4px;
+      border-radius: 12px;
+    }
 
-            #terminal .sys {
-                color: #fbbf24
-            }
+    .brand:hover {
+      background: var(--surface-1);
+    }
 
-            .input-row {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                border-top: 1px solid #1e3a5f;
-                background: #0d1830;
-                padding: 12px 14px
-            }
+    .brand-logo svg {
+      width: 34px;
+      height: 34px;
+    }
 
-            .prompt-sign {
-                color: #22d3ee;
-                font-family: Consolas, monospace;
-                font-weight: 700;
-                font-size: 1.05rem
-            }
+    .brand-title {
+      font-size: 21px;
+      font-weight: 400;
+      color: var(--txt-2);
+      letter-spacing: -.2px;
+      white-space: nowrap;
+    }
 
-            #cmd {
-                flex: 1;
-                background: #071527;
-                color: #fff;
-                border: 1px solid #24507e;
-                border-radius: 9px;
-                padding: 11px 13px;
-                font-size: 16px;
-                font-family: Consolas, "Courier New", monospace;
-                outline: 0
-            }
+    .wasm-pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
 
-            #cmd:focus {
-                border-color: #22d3ee;
-                box-shadow: 0 0 0 3px rgba(34, 211, 238, .18)
-            }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
 
-            #cmd:disabled {
-                opacity: .45
-            }
+    .btn-tonal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 99px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: filter .15s, box-shadow .15s;
+    }
 
-            button {
-                background: #0891b2;
-                color: #fff;
-                border: 0;
-                border-radius: 9px;
-                padding: 11px 18px;
-                font-size: .95rem;
-                font-weight: 600;
-                cursor: pointer
-            }
+    .btn-tonal-link:hover {
+      filter: brightness(.96);
+      box-shadow: var(--shadow-1);
+    }
 
-            button:hover {
-                background: #06b6d4
-            }
+    .btn-tonal-link svg {
+      width: 18px;
+      height: 18px;
+    }
 
-            button:disabled {
-                opacity: .45;
-                cursor: default
-            }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--txt-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
 
-            .quick {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 8px;
-                margin-top: 14px
-            }
+    .icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--txt);
+    }
 
-            .quick button {
-                background: rgba(34, 211, 238, .12);
-                color: #a5f3fc;
-                border: 1px solid rgba(34, 211, 238, .45);
-                padding: 8px 13px;
-                font-size: .88rem
-            }
+    .profile-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1a73e8;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
 
-            .quick button:hover {
-                background: rgba(34, 211, 238, .25)
-            }
+    /* Main Rounded Sheet */
+    .page-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px 40px;
+    }
 
-            .note {
-                color: #7fa6c4;
-                font-size: .87rem;
-                line-height: 1.6;
-                margin-top: 16px
-            }
+    .main-sheet {
+      background: var(--bg-sheet);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 0 0 1px var(--line);
+    }
 
-            @media (max-width:600px) {
-                #terminal {
-                    height: 400px;
-                    font-size: 13.5px
-                }
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
 
-                h1 {
-                    font-size: 1.28rem
-                }
-            }
-        </style>
-    </head>
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -.2px;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
 
-    <body>
-        <div class=wrap>
-            <h1>📱 Phonebook — My Original <span class=cyan>C Code</span>, Running in the Browser</h1>
-            <p class=sub>This is not a JavaScript copy. The real <b>phonebook-final.c</b> program was compiled to
-                <b>WebAssembly</b> with Emscripten, so the actual C code is running right here in your browser.</p>
-            <p class=credit>Md. Samiul Islam · CSE, Daffodil International University · Algorithms Lab (CSE214)</p>
-            <div class=howto><b>How to use:</b> type a menu number below and press <b>Enter</b> — try <code>2</code> to
-                view contacts, <code>1</code> to add a contact, <code>3</code> to search by name, <code>0</code> to
-                exit. When it says “Press Enter to continue”, just press Enter.<br><b>কীভাবে চালাবে:</b> নিচের box-এ
-                menu-র number লিখে Enter দাও — ঠিক Code::Blocks-এর console-এর মতোই।</div>
-            <div class=term-window>
-                <div class=term-bar><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-                    <span class=term-title>phonebook-final.c → WebAssembly</span></div>
-                <div id=terminal title="Click here, then type below"></div>
-                <div class=input-row><span class=prompt-sign>></span> <input autocapitalize=off autocomplete=off
-                        disabled id=cmd placeholder="Type here and press Enter… (e.g. 2)" spellcheck=false> <button
-                        id=send disabled>Send ⏎</button></div>
-            </div>
-            <div class=quick><button data-send=2>2 · View Contacts</button> <button data-send=11>11 · Favorites</button>
-                <button data-send=20>20 · Top 5 Most Called</button> <button data-send=23>23 · Statistics</button>
-                <button data-send=27>27 · Benchmark</button> <button data-send=0>0 · Exit</button> <button id=restart
-                    type=button>↻ Restart Program</button></div>
-            <p class=note>Note: contacts are saved in the browser's memory (Emscripten MEMFS) while the page is open.
-                Reloading the page starts again with the 6 sample contacts — just like deleting contacts.txt and running
-                the C program again.</p>
+    .hero h1 span {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .sub {
+      color: var(--txt-2);
+      font-size: 14px;
+      max-width: 720px;
+    }
+
+    .credit {
+      color: var(--txt-mut);
+      font-size: 12.5px;
+      margin-top: 4px;
+    }
+
+    .howto {
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      color: var(--txt-2);
+      line-height: 1.65;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .howto-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .howto-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .howto b {
+      color: var(--txt);
+      font-weight: 600;
+    }
+
+    .howto code {
+      background: var(--bg-sheet);
+      border: 1px solid var(--outline);
+      border-radius: 6px;
+      padding: 0 6px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Quick Action Chips */
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 4px;
+    }
+
+    .quick button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 99px;
+      border: 1px solid var(--outline);
+      background: var(--bg-sheet);
+      color: var(--txt-2);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .12s, border-color .12s, color .12s;
+    }
+
+    .quick button:hover {
+      background: var(--surface-1);
+      border-color: var(--outline-strong);
+      color: var(--txt);
+    }
+
+    .quick button.primary-chip {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+    }
+
+    .quick button.primary-chip:hover {
+      filter: brightness(.95);
+    }
+
+    .quick button#restart {
+      margin-left: auto;
+      color: var(--primary);
+      border-color: var(--outline);
+    }
+
+    /* Material 3 Terminal Window */
+    .term-window {
+      background: var(--term-bg);
+      border: 1px solid var(--term-border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-2);
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--term-bar);
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--term-border);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.r { background: #f28b82; }
+    .dot.y { background: #fdd663; }
+    .dot.g { background: #81c995; }
+
+    .term-title {
+      margin-left: 8px;
+      color: #c4c7c5;
+      font-size: 12.5px;
+      font-family: var(--mono);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .term-status {
+      font-size: 11.5px;
+      font-family: var(--font);
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: rgba(129, 201, 149, .16);
+      color: #81c995;
+      white-space: nowrap;
+    }
+
+    #terminal {
+      height: 460px;
+      overflow-y: auto;
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--term-txt);
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: text;
+      scrollbar-width: thin;
+      scrollbar-color: #5f6368 transparent;
+    }
+
+    #terminal::-webkit-scrollbar {
+      width: 8px;
+    }
+    #terminal::-webkit-scrollbar-thumb {
+      background: #5f6368;
+      border-radius: 99px;
+    }
+
+    #terminal .echo {
+      color: var(--term-echo);
+      font-weight: 600;
+    }
+
+    #terminal .sys {
+      color: var(--term-sys);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--term-border);
+      background: var(--term-bar);
+      padding: 10px 14px;
+    }
+
+    .prompt-sign {
+      color: var(--term-prompt);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 15px;
+      padding-left: 2px;
+    }
+
+    #cmd {
+      flex: 1;
+      background: var(--term-bg);
+      color: #ffffff;
+      border: 1px solid #444746;
+      border-radius: 22px;
+      padding: 10px 16px;
+      font-size: 14.5px;
+      font-family: var(--mono);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    #cmd::placeholder {
+      color: #9aa0a6;
+    }
+
+    #cmd:focus {
+      border-color: #a8c7fa;
+      box-shadow: 0 0 0 2px rgba(168, 199, 250, .2);
+    }
+
+    #cmd:disabled {
+      opacity: .5;
+    }
+
+    #send {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 99px;
+      border: none;
+      background: #a8c7fa;
+      color: #062e6f;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter .15s, transform .08s;
+    }
+
+    #send:hover {
+      filter: brightness(1.06);
+    }
+
+    #send:active {
+      transform: scale(.97);
+    }
+
+    #send:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .note {
+      color: var(--txt-mut);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 8px 12px;
+      }
+      .brand-title {
+        font-size: 18px;
+      }
+      .wasm-pill {
+        display: none;
+      }
+      .btn-tonal-link span {
+        display: none;
+      }
+      .btn-tonal-link {
+        width: 38px;
+        padding: 0;
+        justify-content: center;
+      }
+      .page-wrap {
+        padding: 0 0 24px;
+      }
+      .main-sheet {
+        border-radius: 0;
+        box-shadow: none;
+        padding: 16px 12px 24px;
+      }
+      .hero h1 {
+        font-size: 20px;
+      }
+      #terminal {
+        height: 390px;
+        font-size: 13px;
+        padding: 12px;
+      }
+      .quick button#restart {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="index.html" title="Back to Contacts Web App">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="20" fill="#1a73e8"/>
+            <circle cx="20" cy="15.5" r="5.5" fill="#fff"/>
+            <path d="M20 23c-5.4 0-10 2.5-10 5.8V31c2.7 2.4 6.2 3.8 10 3.8s7.3-1.4 10-3.8v-2.2c0-3.3-4.6-5.8-10-5.8z" fill="#fff" opacity=".95"/>
+          </svg>
         </div>
-        <script>var termEl = document.getElementById("terminal"), cmdEl = document.getElementById("cmd"), sendEl = document.getElementById("send"), inputQueue = [], inputWaiter = null, cmdHistory = [], histIdx = -1, programEnded = !1; function appendText(e, n) { var t = document.createElement("span"); n && (t.className = n), t.textContent = e, termEl.appendChild(t), termEl.scrollTop = termEl.scrollHeight } function submitLine(e) { if (appendText(e + "\n", "echo"), inputWaiter) { var n = inputWaiter; inputWaiter = null, n(e) } else inputQueue.push(e) } function sendFromBox() { if (!programEnded) { var e = cmdEl.value; cmdEl.value = "", "" !== e.trim() && (cmdHistory.push(e), histIdx = cmdHistory.length), submitLine(e), cmdEl.focus() } } globalThis.__pbReadLine = function () { return inputQueue.length > 0 ? Promise.resolve(inputQueue.shift()) : new Promise(function (e) { inputWaiter = e }) }, sendEl.addEventListener("click", sendFromBox), cmdEl.addEventListener("keydown", function (e) { "Enter" === e.key ? (e.preventDefault(), sendFromBox()) : "ArrowUp" === e.key ? (e.preventDefault(), histIdx > 0 && (histIdx--, cmdEl.value = cmdHistory[histIdx])) : "ArrowDown" === e.key && (e.preventDefault(), histIdx < cmdHistory.length - 1 ? (histIdx++, cmdEl.value = cmdHistory[histIdx]) : (histIdx = cmdHistory.length, cmdEl.value = "")) }), termEl.addEventListener("click", function () { cmdEl.focus() }), document.querySelectorAll(".quick button[data-send]").forEach(function (e) { e.addEventListener("click", function () { programEnded || (submitLine(e.getAttribute("data-send")), cmdEl.focus()) }) }), document.getElementById("restart").addEventListener("click", function () { location.reload() }); var Module = { preRun: [function () { try { Module.FS.init(null, function (e) { null != e && appendText(String.fromCharCode(e)) }, function (e) { null != e && appendText(String.fromCharCode(e), "sys") }) } catch (e) { } }], print: function (e) { appendText(e + "\n") }, printErr: function (e) { appendText(e + "\n", "sys") }, onRuntimeInitialized: function () { cmdEl.disabled = !1, sendEl.disabled = !1, cmdEl.focus() }, onExit: function () { programEnded = !0, appendText("\n[Program ended. Click “Restart Program” to run the C code again.]\n", "sys"), cmdEl.disabled = !0, sendEl.disabled = !0, cmdEl.placeholder = "Program ended — restart to run again" } }; window.onerror = function (e) { appendText("\n[Error: " + e + "]\n", "sys") }</script>
-        <script
+        <span class="brand-title">Contacts</span>
+      </a>
+      <span class="wasm-pill">C · WebAssembly</span>
+    </div>
+
+    <div class="topbar-right">
+      <a class="btn-tonal-link" href="index.html" title="Open Google Contacts UI">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        <span>Contacts UI</span>
+      </a>
+      <button class="icon-btn" id="themeBtn" title="Switch theme" aria-label="Switch theme"></button>
+      <div class="profile-badge" title="Md. Samiul Islam">SI</div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="main-sheet">
+      <div class="hero">
+        <div>
+          <h1>Phonebook — Original <span>C Code</span> in the Browser</h1>
+          <p class="sub">This is not a JavaScript copy. The real <b>phonebook-final.c</b> program was compiled to <b>WebAssembly</b> with Emscripten, so the actual C code runs right here in your browser.</p>
+          <p class="credit">Md. Samiul Islam · CSE, Daffodil International University · Algorithms Lab (CSE214)</p>
+        </div>
+      </div>
+
+      <div class="howto">
+        <div class="howto-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        </div>
+        <div>
+          <b>How to use:</b> type a menu number below and press <b>Enter</b> — try <code>2</code> to view contacts, <code>1</code> to add a contact, <code>3</code> to search by name, <code>0</code> to exit. When it says “Press Enter to continue”, just press Enter.<br>
+          <b>Tip:</b> You can also click any quick-action button below — it behaves just like the Code::Blocks console.
+        </div>
+      </div>
+
+      <div class="term-window">
+        <div class="term-bar">
+          <span class="dot r"></span>
+          <span class="dot y"></span>
+          <span class="dot g"></span>
+          <span class="term-title">phonebook-final.c → WebAssembly</span>
+          <span class="term-status" id="statusBadge">Loading…</span>
+        </div>
+        <div id="terminal" title="Click here, then type below"></div>
+        <div class="input-row">
+          <span class="prompt-sign">&gt;</span>
+          <input autocapitalize="off" autocomplete="off" disabled id="cmd" placeholder="Type here and press Enter… (e.g. 2)" spellcheck="false">
+          <button id="send" disabled>Send ⏎</button>
+        </div>
+      </div>
+
+      <div class="quick">
+        <button class="primary-chip" data-send="2">2 · View Contacts</button>
+        <button data-send="11">11 · Favorites</button>
+        <button data-send="20">20 · Top 5 Most Called</button>
+        <button data-send="23">23 · Statistics</button>
+        <button data-send="27">27 · Benchmark</button>
+        <button data-send="0">0 · Exit</button>
+        <button id="restart" type="button">↻ Restart Program</button>
+      </div>
+
+      <p class="note">
+        <b>Note:</b> contacts are saved in the browser's memory (Emscripten MEMFS) while the page is open. Reloading starts fresh with the 6 sample contacts — just like deleting <code>contacts.txt</code> and running the C program again.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    /* Theme sync with index.html (phonebook.theme) */
+    var THEME_KEY = "phonebook.theme";
+    var ICON_SUN = '<svg viewBox="0 0 24 24"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>';
+    var ICON_MOON = '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>';
+    var themeBtn = document.getElementById("themeBtn");
+    var themeMeta = document.getElementById("themeColorMeta");
+    function applyTheme(t) {
+      var isDark = t === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      themeBtn.innerHTML = isDark ? ICON_SUN : ICON_MOON;
+      themeBtn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+      if (themeMeta) themeMeta.setAttribute("content", isDark ? "#131314" : "#f8fafd");
+      try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (e) { }
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    themeBtn.addEventListener("click", function () {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    /* Emscripten terminal glue (original behavior preserved) */
+    var termEl = document.getElementById("terminal"),
+      cmdEl = document.getElementById("cmd"),
+      sendEl = document.getElementById("send"),
+      statusEl = document.getElementById("statusBadge"),
+      inputQueue = [],
+      inputWaiter = null,
+      cmdHistory = [],
+      histIdx = -1,
+      programEnded = false;
+
+    function appendText(e, n) {
+      var t = document.createElement("span");
+      if (n) t.className = n;
+      t.textContent = e;
+      termEl.appendChild(t);
+      termEl.scrollTop = termEl.scrollHeight;
+    }
+
+    function submitLine(e) {
+      appendText(e + "\n", "echo");
+      if (inputWaiter) {
+        var n = inputWaiter;
+        inputWaiter = null;
+        n(e);
+      } else {
+        inputQueue.push(e);
+      }
+    }
+
+    function sendFromBox() {
+      if (programEnded) return;
+      var e = cmdEl.value;
+      cmdEl.value = "";
+      if (e.trim() !== "") {
+        cmdHistory.push(e);
+        histIdx = cmdHistory.length;
+      }
+      submitLine(e);
+      cmdEl.focus();
+    }
+
+    globalThis.__pbReadLine = function () {
+      return inputQueue.length > 0
+        ? Promise.resolve(inputQueue.shift())
+        : new Promise(function (e) { inputWaiter = e; });
+    };
+
+    sendEl.addEventListener("click", sendFromBox);
+    cmdEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendFromBox();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (histIdx > 0) {
+          histIdx--;
+          cmdEl.value = cmdHistory[histIdx];
+        }
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (histIdx < cmdHistory.length - 1) {
+          histIdx++;
+          cmdEl.value = cmdHistory[histIdx];
+        } else {
+          histIdx = cmdHistory.length;
+          cmdEl.value = "";
+        }
+      }
+    });
+    termEl.addEventListener("click", function () { cmdEl.focus(); });
+    document.querySelectorAll(".quick button[data-send]").forEach(function (e) {
+      e.addEventListener("click", function () {
+        if (!programEnded) {
+          submitLine(e.getAttribute("data-send"));
+          cmdEl.focus();
+        }
+      });
+    });
+    document.getElementById("restart").addEventListener("click", function () {
+      location.reload();
+    });
+
+    var Module = {
+      preRun: [function () {
+        try {
+          Module.FS.init(
+            null,
+            function (e) { if (e != null) appendText(String.fromCharCode(e)); },
+            function (e) { if (e != null) appendText(String.fromCharCode(e), "sys"); }
+          );
+        } catch (e) { }
+      }],
+      print: function (e) { appendText(e + "\n"); },
+      printErr: function (e) { appendText(e + "\n", "sys"); },
+      onRuntimeInitialized: function () {
+        cmdEl.disabled = false;
+        sendEl.disabled = false;
+        if (statusEl) statusEl.textContent = "Ready";
+        cmdEl.focus();
+      },
+      onExit: function () {
+        programEnded = true;
+        appendText("\n[Program ended. Click “Restart Program” to run the C code again.]\n", "sys");
+        cmdEl.disabled = true;
+        sendEl.disabled = true;
+        if (statusEl) {
+          statusEl.textContent = "Exited";
+          statusEl.style.background = "rgba(253, 214, 99, .18)";
+          statusEl.style.color = "#fdd663";
+        }
+        cmdEl.placeholder = "Program ended — restart to run again";
+      }
+    };
+    window.onerror = function (e) {
+      appendText("\n[Error: " + e + "]\n", "sys");
+    };
+  </script>
+  <script
             id=mainScript>var readAsync, readBinary, Module = void 0 !== Module ? Module : {}, ENVIRONMENT_IS_WEB = !!globalThis.window, ENVIRONMENT_IS_WORKER = !!globalThis.WorkerGlobalScope, ENVIRONMENT_IS_NODE = globalThis.process?.versions?.node && "renderer" != globalThis.process?.type, quit_ = (A, r) => { throw r }, _scriptName = globalThis.document ? URL.createObjectURL(new Blob([document.getElementById("mainScript").textContent], { type: "text/javascript" })) : void 0; if ("undefined" != typeof __filename ? _scriptName = __filename : ENVIRONMENT_IS_WORKER && (_scriptName = self.location.href), ENVIRONMENT_IS_NODE) { var fs = require("node:fs"); __dirname, readBinary = A => (A = isFileURI(A) ? new URL(A) : A, fs.readFileSync(A)), readAsync = async (A, r = !0) => (A = isFileURI(A) ? new URL(A) : A, fs.readFileSync(A, r ? void 0 : "utf8")), process.argv.length > 1 && process.argv[1].replace(/\\/g, "/"), process.argv.slice(2), "undefined" != typeof module && (module.exports = Module), quit_ = (A, r) => { throw process.exitCode = A, r } } else if (ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER) { try { new URL(".", _scriptName).href } catch { } ENVIRONMENT_IS_WORKER && (readBinary = A => { var r = new XMLHttpRequest; return r.open("GET", A, !1), r.responseType = "arraybuffer", r.send(null), new Uint8Array(r.response) }), readAsync = async A => { if (isFileURI(A)) return new Promise((r, v) => { var t = new XMLHttpRequest; t.open("GET", A, !0), t.responseType = "arraybuffer", t.onload = () => { 200 == t.status || 0 == t.status && t.response ? r(t.response) : v(t.status) }, t.onerror = v, t.send(null) }); var r = await fetch(A, { credentials: "same-origin" }); if (r.ok) return r.arrayBuffer(); throw new Error(r.status + " : " + r.url) } } var EXITSTATUS, out = console.log.bind(console), err = console.error.bind(console), ABORT = !1, isFileURI = A => A.startsWith("file://"); function binaryDecode(A) { for (var r, v = 0, t = A.length, e = new Uint8Array(t); v < t; ++v)r = A.charCodeAt(v), e[v] = ~r >> 8 & r; return e } var wasmBinaryFile, HEAP8, runtimeExited = !1; function getMemoryBuffer() { return wasmMemory.buffer } function updateMemoryViews() { if (!HEAP8?.buffer?.resizable) { var A = getMemoryBuffer(); HEAP8 = new Int8Array(A), HEAP16 = new Int16Array(A), HEAPU8 = new Uint8Array(A), HEAP32 = new Int32Array(A), HEAPU32 = new Uint32Array(A), HEAP64 = new BigInt64Array(A) } } function preRun() { var A = Module.preRun; A && ("function" == typeof A && (A = [A]), onPreRuns.push(...A)), callRuntimeCallbacks(onPreRuns) } function initRuntime() { Module.noFSInit || FS.initialized || FS.init(), TTY.init(), wasmExports.__wasm_call_ctors(), FS.ignorePermissions = !1 } function exitRuntime() { ___funcs_on_exit(), FS.quit(), TTY.shutdown(), runtimeExited = !0 } function postRun() { var A = Module.postRun; A && ("function" == typeof A && (A = [A]), onPostRuns.push(...A)), callRuntimeCallbacks(onPostRuns) } function abort(A) { throw Module.onAbort?.(A), err(A = `Aborted(${A})`), ABORT = !0, A += ". Build with -sASSERTIONS for more info.", new WebAssembly.RuntimeError(A) } function findWasmBinary() { return binaryDecode(' asm   Ê```` ` ` `  `~~~~ ` ``~~`|`~~ ` ` `~`~`||`|``~`~ `~~~ `~`~ `~~~~`~~~`| `~~`\b|º\venv__asyncjs__js_read_line \benvexit wasi_snapshot_preview1clock_time_get env__syscall_openat \tenv__syscall_fcntl64 env__syscall_ioctl wasi_snapshot_preview1\bfd_write \twasi_snapshot_preview1fd_read \twasi_snapshot_preview1\bfd_close  wasi_snapshot_preview1fd_seek envemscripten_resize_heap  nm  \r  \b      \n  \t \n   \r\v \f  \b \f\f \b\t\bp\n\nAê\v A\b\v A¼9\vA \vA \vmemory __wasm_call_ctors \vfflush !free Ymalloc Xmain __indirect_function_table __funcs_on_exit n\bsetThrew m_emscripten_stack_restore j_emscripten_stack_alloc kemscripten_stack_get_current l__rodata_start\f__rodata_end\fdynCall_jiji o\fdynCall_iiii p\ndynCall_ii qdynCall_iidiiiii rasyncify_start_unwind sasyncify_stop_unwind tasyncify_start_rewind uasyncify_stop_rewind vasyncify_get_state w\t A\v\t*+,-9:KMU\f\nm. AìÜ Aê6 AÔÜ A*6 AðÜ A6 AôÜ AÄ9( 6 \vÜ#AF@##( Ak6 #( "( !  (\b! (\f! (! (!\v#AF@##( Ak6 #( ( !\v#E@A´1( !\v#E Er@ !!A #AF\r !\v#E@ Ak"!  !\v#E AFr@ !A#AF\r !\v#E@@@@@  "sAq\r  A G!@ AqE\r  E\r @  -  ":   E\r Aj! Ak"A G! Aj"AqE\r \r \v\v E\r -  E\r AI\r @A\b ( "k!  rAxqAxG\r  6  Aj! Aj! Ak"AK\r \v\v E\r\v@  -  ":   E\r Aj! Aj! Ak"\r \v\vA !\v A  )   jA :   Y@  @"E\r @@   jAk-  A\nk  \v Ak"  jA :   \r \v\v\v\v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6##( Aj6 \vý\v~#AF@##( Ak6 #( "( !  (! (\b! (\f! (! (!\v#AF@##( Ak6 #( ( !\b\v#E@# "A@j"$ \v@#E@   6 \v#E \bEr@Aý\v 5A #AF\r\v  Aj#!#E \bAFr@ A(\fA#AF\r\v#E@ A\fj!\vB !\fA !\tA !A !B\b!\r# Ak"\n$ @ Aj"-  "E@ !\f\v !@@ ÀE\r - ! Aj! \r \v\f\v@ Aÿq"A+k  \vAA  A-F!\t Aj!\v@@@ -  "A0k"AÿqA\nI\r  Aá kAÿqAM@ A× k!\f\v AÁ kAÿqAK\r A7k!\v AÿqA\nO\r  \nB\nB  \fB hA!@ \n)\bB R\r  \fB\n~" ­Bÿ"BV\r   |!\fA! !\v Aj! !\f\v\v \v@ \v   6 \v@@@ @AôÛ AÄ 6 B\b!\f\f\v \fB\bT\r\v \tE@AôÛ AÄ 6 Bÿÿÿÿ!\r\f\v \fB\bX\r AôÛ AÄ 6 \f\v \t¬"\r \f \r}!\r\v \nAj$  \r§! (\f!\v@#E@ -  "A\tkAI!\v@#E@ \r A F"\r@ E"@  6\f - E"\r A@k$  \v  6\f\v\v#E \bAFr@Að7A#AF\r\v#E\r\v#E@ Aj!\f\v\v\v \v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6  6##( Aj6 A \v@@@  @A\vk \v  -  A0G\r  - A1G\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - \bA:kAÿqAöI\r  - \tA:kAÿqAöI\rA\n\f\v  -  A+G\rA!AÝ!  "-  "@@  -  "G\r E\r Ak"E\r Aj! - ! Aj! \r \vA !\v A \v -  k\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - A:kAÿqAöI\r  - \bA:kAÿqAöI\r  - \tA:kAÿqAöI\r  - \nA:kAÿqAöI\r  - \vA:kAÿqAöI\r  - \fA:kAÿqAöI\rA\r\v  j-  A0kAÿqA\nI!\v \vÈ   @  (   (  (\b  (\f  (  (  (  (  (   ($  ((  (,  (0  (4  (8  (<  (@  (D  (H  (L  (P  (T  (X  (\\  (`  (d  (h  Y\v\vS  @  (l"@  ( "Atj 6   Aj6 \vA !@   Atj(    Aj"AG\r \v\v\vþ\bA°<A AÄü\v A<( A<Z6 A<( A J@A<( !@  Atj"( A 6¸ ( "- @" @ A@k!A*!@ A!l  Aÿqj! - !  Aj!  \r \v Añp\f\vAÐ\v!    At" (°<6¸   6°< ( !A<( "E@A<Z"6 \v - " @ Aj!A !@  À!@@  Aá kAÿqAM@ Aá k!\f\v  AÁ kAÿqAM@ AÁ k!\f\vA!  AÿqA G\r\v  Atj" ( "\r   Z"6 \v  Aj"j-  " \r \v\v (lE@  6l\v Aj"A<( H\r \v\v\vôA<( !A<( "A<( "N@A< AtA  "6 A<  At["6 A<( !\v  Atj  6 A< Aj6     - @"  A@k!A*!@ A!l Aÿqj! - ! Aj! \r \v AñpAÐ\vAt"(°<6¸   6°<A !A<( "E@A<Z"6 \v  - "@  Aj!@ À!@@ Aá kAÿqAM@ Aá k!\f\v AÁ kAÿqAM@ AÁ k!\f\vA! AÿqA G\r\v  Atj"( "\r  Z"6 \v  Aj"j-  "\r \v\v (lE@   6l\v\vú\v~#AF@##( A,k6 #( "( !  (\b! (\f! (! (! (! (!\t ( !\n ($!\v ((!\f (!\v#AF@##( Ak6 #( ( !\b\v#E@# A@j"$  Aº\t.!\v@ #AFr@  A J#"#AFr@#E@ A$j!\t A(j!\n A4j!\v A,j!\f A j!\v@#E@ At  j( "( ! )¬! (´!\r  Aj6  \t Aùj6  \n Aj6  \v \r6  \f 7   Aj6  A@k6  AÙ j6  6 Aj!\v#E \bEr@ Aÿ, /A #AF\r\v#E@ Aj" G"\r\v\v\v#E \bAFr@  A#AF\r\v#E\r\v#E@  6 \v#E \bAFr@A0 5A#AF\r\v\v#E@ A@k$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6  6  6  \t6  \n6   \v6$  \f6(##( A,j6 \vô,\t~|#AF@##( Aük6 #( "\b( !  \b(\b! \b(\f! \b(! \b(! \b(! \b(! \b( !\t \b($!\n \b((!\v \b(,!\f \b)0!1 \b(8!\r \b)<!2 \b)D!3 \b(L! \b(P! \b(T! \b)X!4 \b(`! \b(d! \b(h! \b(l! \b(p! \b(t! \b(x! \b)|!5 \b(! \b(! \b(! \b)!6 \b)!7 \b( ! \b(¤! \b(¨! \b(¬! \b(°!  \b(´!! \b(¸!" \b(¼!# \b(À!$ \b)Ä!8 \b(Ì!% \b(Ð!, \b(Ô!& \b(Ø!\' \b(Ü!( \b(à!) \b(ä!* \b(è!- \b(ì!. \b(ð!/ \b(ô!0 \b(ø!+ \b(!\v#AF@##( Ak6 #( ( !\v#E@# "A°k"$  A\f.!#\v@ ##AFr@  A0j#!#E Er@  #(!\bA #AF\r \b!\v #AFr@#E@ A j!- Aj!. Aj!/ Aj!0 A$j!, Aj!+\v@#E@A¼X"E\r A A¼ü\v  A0jA¯1? A0jjA :   A0jAý)?" A0jjA :   - 0E!\v@@#E@ \r  6  , A´j6  - A°j6  . A¬j6  / Aj6  0 Aùj6  + Aj6   AÙ j6\f  A@k6\b  Aj6# Ak"!$  ! 6\f# Ak"\f$  \fA Aü\v  \f A0j"6T \fA6L \f 6, \fA\t6  !"A !B !6A !A!# A°k"$ A ! \f(E!\v@@ #AFr@#E AFr@ \f"!\bA#AF\r\n \b!\v#E@ \f(E"\r\v\v#E@A-  "E"\r A j"A\nr!$\v@@@@@#E@ Aÿq"!\v@ #AFr@#E@@ ! Aj! - "\r \v \fB N\v@#E@ \f(" \f(hG!\v#A E@ \f Aj6 -  \f\v#E AFr \fO!\bA#AF\r \b \v\v!#E@ "\r\v\v#E@ \f(! \f)pB Y@ \f Ak"6\v 6 \f)x|"1  \f(,k"¬"3|!6\f\v\v  A%F#!@@#E@ @ - "A*F"\r A%G"\r\v \fB N -  A%F!\v@ #AFr@@#E@ \f(" \f(hG!\v#A E@ \f Aj"6 -  \f\v#E AFr \fO!\bA#AF\r \b \v\v!#E@ "\r\v\v#E@ Aj!\f\v\v#E@ \f(" \f(hG"@ \f Aj"6 -  !\f\v\v#E AFr@ \fO!\bA#AF\r \b!\v\v#E@  -  G@ \f)p"1B Y@ \f \f(Ak6\v A N"\r\f \r\f\f\v\v 6 \f)x|"1 \f(" \f(,k"¬"3|!6 !\f\v\v#E@A ! Aj\f\v\v# @ A0k"A\tK"\r  - A$G"\r # Ak" "6\f  " AtjAk"\n " AK"Aj"6\b ( ! Aj\f\v "( ! "Aj!" Aj\v\v!#E@A !A ! -  "A0kAÿqA\tM@@ A\nl AÿqjA0k! - ! Aj! A0kAÿqA\nI\r \v\v AÿqAí FA ! A G! - !A ! Aj \v"Aj!A!@@@@@@ AÿqAÁ k":\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v \v\v\v\v\v\v\v\v\v Aj  - Aè F"!A~A !\f\v Aj  - Aì F"!AA !\f\vA!\f\vA!\f\vA ! !\vA  -  "A/q"\nAF"! A r  "\tAÛ F!\v@#E@ \r@ \tAî G"@ \tAã G"\rA  AL"!\f\v   6T\f\v \fB N\v@#E@ \f(" \f(hG!\v#A E@ \f Aj6 -  \f\v#E AFr \fO!\bA#AF\r \b \v\v!#E@ "\r\v\v#E@ \f(! \f)pB Y@ \f Ak"6\v 6 \f)x|"1  \f(,k"¬"3|!6\v\v#E@ \f ¬"3N \f(" \f(hG!\v@#A E@ \f Aj"6\f\v#E AFr@ \fO!\bA#AF\r \b!\v#E@ A H"\r\v\v#E@ \f)p"1B Y@ \f \f(Ak6\vA! \tAØ k!\v@@@@@@@@@@#E@@@ !\f\f\f\f\f\f\f\f\f\f\f\f\f\f\f\f\f\f\f \v \tAÁ k"AK"\r\vA tAñ qE"\r\v\v A\bj!&A !\tA !\vA !B !1B !3A !B !4A !B !2A !B !5A !B !7A !B !8# A0k"$  "AK!\n \f!\v@@#E@ \n\r - Ð5! At"\n(Ô5!\r\v@#E@ (" (hG!\n\v#A \nE@  Aj"\n6 -  \f\v#E AFr O!\bA#AF\r \b \v\v!#E@ "\n\r\v\v#E@A! A+k!\n\v@#E@@ \n  \vAA A-F! (" (hG"\n@  Aj"\n6 -  !\f\v\v#E A\bFr@ O!\bA\b#AF\r \b!\v\v@@ \n A_qAÉ F#"\n#AFr@@#E@ AF"\r (" (hG!\n\v#A \nE@  Aj"\n6 -  \f\v#E A\tFr O!\bA\t#AF\r  \b \v\v!#E@ , ã\b!\n Aj"\v! A r \nF"\n\r\v\v\v#E@ \vAG"@ \vA\bF"\r\f\v )p"2B S"\r  (Ak"6\v\v#E@# Ak"$  ²C  ¼"Aÿÿÿq! Av"Aÿq"\r@ \rAÿG@ ­B!1 AÿqAÿ j\f\v ­B!1Aÿÿ\f\vA  E"\v\r   ­B  g"AÑ j_ )\bBÀ !1 ) !3Aÿ  k\v!\n  37   \n­B0"2 Av"­B? 17\b Aj"$  )\b!1 ) !3\f\v\v@@@@@#E@ \v\rA ! A_qAÎ G"\n@A !\v\f\v\v@#E@ AF"\r (" (hG!\n\v#A \nE@  Aj"\n6 -  \f\v#E A\nFr O!\bA\n#AF\r" \b \v\v!#E@ , á\f!\n Aj"\v! A r \nF"\n\r\v\v\v#E@ \v\v\v#E@ (" (hG!\v#A E@  Aj"6 -  \f\v#E A\vFr O!\bA\v#AF\r \b \v\v!#E@@ A(F"@A!A!\n\f\vBàÿÿ !1 )p"2B S"\r  (Ak"6\f\v\v@#E@ (" (hG!\v\v#A \vE@  Aj"\v6 -  \f\v#E A\fFr O!\bA\f#AF\r  \b \v\v!#E@ AÁ k!\v@@ A0kA\nI"\r  \vAI"\v\r  Aá k!\v Aß F"\r  \vAO"\v\r\v \nAk!\n Aj!\f\v\v\v#E@Bàÿÿ !1 A)F"\r )p"1B Y"@  (Ak"6\vAôÛ A6 \f\v\v#E@ )p"1B Y"@  (Ak"6\vAôÛ A6 \v\v#E@ B N\f\v\v  A0G#!@#E@ \r (" (hG!\n\v#A \nE@  Aj"\n6 -  \f\v#E A\rFr O!\bA\r#AF\r \b \v\v" A_qAØ F#"#AFr@#E@ Aj!# A°k"\v$  (" (hG!A !\n\v#A E@  Aj"6 -  \f\v#E AFr O!\bA#AF\r \b \v\v!@@@#E@ A0G@ A.G"\r (" (hF"\r  Aj"6 -  \f\v (" (hG!\vA  \' #"\'#AFr#@A!  Aj"6 -  !\f\v \'E#AFr@#E AFr@ O!\bA#AF\r" \b!\v#E@A!\f\v\v\v\v#E AFr O!\bA#AF\r \b \v\v!#E@ A0G"@A!\t\f\v\v@#E@ 2B}!2 (" (hG!\v#A E@  Aj"6 -  \f\v#E AFr O!\bA#AF\r  \b \v\v!#E@ A0F"\r\v\v#E@A!\tA!\v\v 3BÀÿ?#!3@@#E@ !@@ A0k"A\nI\r  A.G"% A r"Aá kAKq\r A.G\r  \t\rA!\t 1!2\f\v A× k  A9J!@ 1BW@ \nAt j!\n\f\v 1BX@ \vA0j d \vA j 7 3B BÀý?g \vAj \v)0 \v)8 \v) "7 \v)("3g \v \v) \v) 4 5^ \v)\b!5 \v) !4\f\v E\r  \r  \vAÐ j 7 3B Bÿ?g \vA@k \v)P \v)X 4 5^A! \v)H!5 \v)@!4\v 1B|!1A!\v (" (hG!\vA  ( #"(#AFr#@  Aj"6 -  !\f\v (E#AFr@#E AFr@ O!\bA#AF\r  \b!\v#E\r\v\v\v  E#!~#E@ @ )pB Y@  (Ak6\v B N \vAà j"D         ·¦c \v)`!4 \v)h\f\v 1BW"@ 1!3@ \nAt!\n 3B|"3B\bR"\r \v\v A_qAÐ F!\v@ #AFr@#E AFr@ S!9A#AF\r  9!3\v#E@ 3BR"\rB !4 B NB \f\v\v#E@B !3 )pB S"\r  (Ak"6\v\v#~ 1 \nE@ \vAð j"D         ·¦c \v)p!4 \v)x\f\v 3 2 1 \tB|B }"1A  \rk­U@AôÛ AÄ 6  \vA j d \vAj \v)  \v)¨BBÿÿÿÿÿÿ¿ÿÿ g \vAj" \v)"3 \v)BBÿÿÿÿÿÿ¿ÿÿ g \v)!4 \v)\f\v \rAâk¬ 1W@ \nA N@@ \vA j 4 5B BÀÿ¿^ 4 5Bÿ?a! \vAj 4 5 \v)  4 A N" \v)¨ 5 ^ \nAt" r!\n 1B}!1 \v)!5 \v)!4 A N\r \v\vA  \rk­ 1|"2§"A J!~ A    2 ­S"Añ O@ \vAj d \v)!3 \v)!7B \f\v \vAàjA kCc \vAÐj d \v)Ð!7 \vAðj \v)à \v)è \v)Ø"3P \v)ø!8 \v)ð\v!2 \vAÀj" \n \nAqE" 4 5B B `A G A Iqq"re \vA°j 7 3 \v)À \v)Èg \vAj \v)° \v)¸ 2 8^ \vA j 7 3B  4 B  5 g \vAj \v) "7 \v)¨ \v) \v)^ \vAðj \v) \v)"3 2 8i \v)ð"4 \v)ø"5B B `E@AôÛ AÄ 6 \v \vAàj" 4 5 1§"Q \v)à!4 \v)è\f\vAôÛ AÄ 6  \vAÐj d \vAÀj \v)Ð \v)ØB BÀ g \vA°j" \v)À"3 \v)ÈB BÀ g \v)°!4 \v)¸\v\v!1#E@  47   17\b \vA°j"$  )!1 )!3\f\v\v#E@ )p"2B S"\r  (Ak"6\v\v#E@ A j!% !# "AÆ k"\t$  \r!A  \rk"  k!)A !\v !\n\v@@@#E@ A0G@ A.G"\r (" (hF"\r  Aj"6 -  \f\v (" (hG!\vA  * #"*#AFr#@A!  Aj"6 -  !\f\v *E#AFr@#E AFr@ O!\bA#AF\r  \b!\v#E@A!\f\v\v\v\v#E AFr O!\bA#AF\r \b \v\v!  A0F#"#AFr@@#E@ 1B}!1 (" (hG!\v#A E@  Aj"6 -  \f\v#E AFr O!\bA#AF\r \b \v\v!#E@ A0F"\r\v\v A#!\v A#!\v#E@ \tA 6 A.F!\r A0k!\v~@@@@@#E@@ \r\r  A\tM"\r \f\v\v@#E@@ \rAq"@ E"@ 3!1A!\f\v E!\r\f\v 3B|!3 \vAüL"@  3§ A0F! \vAt" \tAjj"\r  \r( A\nl jA0k \v6 A!A  Aj" A\tF"!  \vj!\v\f\v A0F\r  \t \t(FAr6FAÜ!\v (" (hG!\v#A E@  Aj"6 -  \f\v#E AFr O!\bA#AF\r# \b \v\v!#E@ A0k! A.F"\r\r A\nI"\r\v\v\v#E@ 1 3 !1 A_qAÅ G!\v@#E@ \r E"\r\v#E AFr@ S!9A#AF\r! 9!2\v#E@ 2BQ"\r 1 2|!1\f\v\v#E@ E!\r A H"\r\v\v#E@ )p"2B S"\r  (Ak"6\v\v#E@ \rE"\rAôÛ A6 \v\v#E@B !3 B NB \f\v\v#~ 1 \t("E"@ \tD         \n·¦c \t) !3 \t)\b\f\v@ 3B\tU\r  1 3R\r  AM"A   v\r  \tA0j \nd \tA j e \tAj" \t)0 \t)8"2 \t)  \t)(g \t)!3 \t)\f\v  Av­ 1S@AôÛ AÄ 6  \tAà j \nd \tAÐ j \t)` \t)hBBÿÿÿÿÿÿ¿ÿÿ g \tA@k" \t)P \t)XBBÿÿÿÿÿÿ¿ÿÿ g \t)@!3 \t)H\f\v Aâk¬ 1U@AôÛ AÄ 6  \tAj \nd \tAj \t) \t)B BÀ g \tAð j" \t) \t)B BÀ g \t)p!3 \t)x\f\v @ A\bL@ \tAj \vAtj"( !@ A\nl! Aj"A\tG\r \v  6 \v \vAj!\v\v 1§!@ A\tN\r  1BU\r   H\r  1B\tQ@ \tAÀj \nd \tA°j" \t(e \tA j" \t)À \t)È"2 \t)° \t)¸g \t) !3 \t)¨\f\v 1B\bW@ \tAj \nd \tAj \t(e \tAðj \t) \t) \t) \t)g \tAàj"A\b kAt(°5d \tAÐj" \t)ð \t)ø"2 \t)à \t)èb \t)Ð!3 \t)Ø\f\v  A}ljAj"ALA  \t(" v\r  \tAàj \nd \tAÐj e \tAÀj \t)à \t)è \t)Ð \t)Øg \tA°j" AtA5j( d \tA j" \t)À \t)È"2 \t)° \t)¸g \t) !3 \t)¨\f\v@ \v"Ak!\v \tAj Atj"Ak( E\r \vA !@ A\to"E@A !\r\f\v A\tj  1B S!@ E@A !\rA !\f\vAëÜA  kAtAÐ5j( "\vm! A !\rA !A !@ \tAj Atj" ( " \vn"\b j"6  A\tk  E  \rFq"! \rAjAÿq \r !\r    \b \vlkl! Aj" G\r \v E\r   6  Aj!\v  kA\tj!\v@ \tAj \rAtj!  A$H!\b@@ \bE@ A$G\r  ( AÑéùO\r\v Aÿj!\vA !@ ! ­ \tAj \vAÿq"Atj"5 B|"1BëÜTA  1 1BëÜ"3BëÜ~}!1 3§\v!  1>      1B R AkAÿq" G  \rF! Ak!\v  \rG\r \v Ak! ! E\r \v \rAkAÿq"\r F@ \tAj AþjAÿqAtj"( !\v  \v \tAj Atj( r6  !\v A\tj! \tAj \rAtj 6 \f\v\v@@ AjAÿq! \tAj AkAÿqAtj! @A\tA A-J!\v@@A !@@@   \rjAÿq"F\r  \tAj Atj( " At( 5"I\r   K\r Aj"AG\r\v\v A$G\r B !1A !B !3@   \rjAÿq"F@ \t AjAÿq"AtjA 6\v \tAj \tAj Atj( e \tAðj 3 1B Bå·À g \tAàj \t)ð \t)ø \t) \t)^ \t)è!1 \t)à!3 Aj"AG\r \v \tAÐj \nd \tAÀj 3 1 \t)Ð \t)ØgB !1 \t)È!2 \t)À!4 Añ j" k"A J! A     H""Að M\rB !3\f\v \v j!  \rF\r \vAëÜ \vv!A \vtAs!\bA ! \r!@ \tAj Atj" ( " \vv j"6  A\tk  E  \rFq"! \rAjAÿq \r !\r  \b ql! AjAÿq" G\r \v E\r \r G@ \tAj Atj 6  !\f\v    ( Ar6 \f\v\v\v \tAjAá kCc \tA°j \t) \t) 2P \t)¸!5 \t)°!7 \tAjAñ  kCc \tA j 4 2 \t) \t)R \tAðj 4 2 \t) "1 \t)¨"3i \tAàj 7 5 \t)ð \t)ø^ \t)è!2 \t)à!4\v@ \rAjAÿq"\v F"\r @ \tAj \vAtj( "\vAÿÉµîM"@ \vE"\v@ \rAjAÿq"\v F\r\v \tAðj \n·D      Ð?¢c \tAàj 1 3 \t)ð \t)ø^ \t)è!3 \t)à!1\f\v \vAÊµîG"\v@ \tAÐj \n·D      è?¢c \tAÀj 1 3 \t)Ð \t)Ø^ \t)È!3 \t)À!1\f\v \n·!: \rAjAÿq F@ \tAj :D      à?¢c \tAj 1 3 \t) \t)^ \t)!3 \t)!1\f\v \tA°j :D      è?¢c \tA j 1 3 \t)° \t)¸^ \t)¨!3 \t) !1\v Aï K\r  \tAÐj 1 3B BÀÿ?R \tAÀj 1 3B BÀÿ?^ \t)Ð \t)ØB B `!\r 3 \t)È \r!3 1 \t)À \r!1\v \tA°j 4 2 1 3^ \tA j \t)° \t)¸ 7 5i \t)¨!2 \t) !4@ )Ak"\n AÿÿÿÿqN"\r  \tAj" 2Bÿÿÿÿÿÿÿÿÿ 7\b  47  \tAj 4 2B Bÿ?g \t) \t)B¸À a! \t) 2 A N"\r!2 \t) 4 \r!4 1 3B B `! ) \r j"Aî jN"\n@   G" A Hrq" A GqE\r\vAôÛ AÄ 6 \v \tAðj" 4 2 Q \t)ð!3 \t)ø\v\v!1#E@ % 17\b % 37  \tAÆ j"$  )(!1 ) !3\f\v\v 1B #!1\v#E@ & 37  & 17\b A0j$ B  \f(" \f(,k¬}"1 \f)x"3Q"\r E"\r\n )!3 )\b!1 \b\n\v\v#E@ \tArAó F@ A jAA) A :   \tAó G"\r\t A : A $A :  $A 6 \f\t\v A j - "AÞ F"A) A :   Aj Aj !\v@@ AA j-  "A-G"\n@ AÝ F\r AÞ G! \v\f\v  AÞ G": N\f\v  AÞ G": ~\v \vAj\v!@@ -  "A-G@ E"\r AÝ F"\r\v\f\vA-! - "\rE\r  \rAÝ F\r  Aj!\v@ \r Ak-  "M@ \r!\f\v@ Aj" A jj :    \v-  "I"\n\r \v\v \v!\v A j j :  Aj!\f \v \v\v#E@A\b!\f\v\v#E@A\n!\f\v\v A #!\v#E@B !2A !B !1A !A !\v# Ak"$  AG"\n A$MqE!\v@#A E@AôÛ A6 \f\v@#E@ \f("\n \f(hG!\v#A E@ \f \nAj"6 \n-  \f\v#E AFr \fO!\bA#AF\r \b \n\v\v!\n#E@ \n"\r\v\v  \nA+k#!@#E@@   \vAA  \nA-F!\v \f("\n \f(hG"@ \f \nAj"6 \n-  !\n\f\v\v#E AFr@ \fO!\bA#AF\r \b!\n\v\v#E@ A G" AGq!\v@@@@@#E@ \r \nA0G"\r \f("\n \f(hG!\v#A E@ \f \nAj"6 \n-  \f\v#E AFr \fO!\bA#AF\r \b \n\v\v!\n  \nA_qAØ F#"#AFr@#E@A! \f("\n \f(hG!\v#A E@ \f \nAj"6 \n-  \f\v#E AFr \fO!\bA#AF\r \b \n\v\v!\n#E@ \nAá5j-  AI"\r \f)p"3B Y"@ \f \f(Ak"6\v \fB N\f\v\v#E@ \rA\b!\f\v\v#E@ A\n " \nAá5j-  K"\r \f)p"3B Y"@ \f \f(Ak"6\v \fB NAôÛ A6 \f\v\v#E@ A\nG"\r \nA0k"A\tM!\v #AFr@ \nA #!\n@#E@  \nA\nlj"\nA³æÌI! \f(" \f(hG!\v#A E@ \f Aj6 -  \f\v#E AFr \fO!\bA#AF\r \b \v\v!#E@  A0k"A\tMq"\r\v\v 2 \n­#!2\v#E@ A\tK"\r ­!1 2B\n~!3\v@@#E@ \f("\n \f(hG!\v#A E@ \f \nAj"6 \n-  \f\v#E AFr \fO!\bA#AF\r \b \n\v\v!\n#E@ \nA0k"A\tM" 1 3|"2B³æÌ³æÌTqE@ A\tM"\r\f\v 2B\n~"3 ­"1BX"\r\v\v\v#E@A\n!\f\v\v   Akq#!@@#E@ @ \nAá5j-  " I"\r\f\v \nAá5j-  " O"\r AlAvAq", á7!\v@#E@   t"\rr! \f("\n \f(hG!\v#A E@ \f \nAj"6 \n-  \f\v#E AFr \fO!\bA#AF\r \b \n\v\v!\n#E@ \nAá5j-  " O"E" \rAÀ Iq"\r\r\v\v#E@ ­!2 \rB ­"1"4 2T"\r\v@#E@ 2 1"3 ­Bÿ!2 \f("\n \f(hG!\v#A E@ \f \nAj"6 \n-  \f\v#E A Fr \fO!\bA #AF\r \b \n\v\v!\n#E@ \nAá5j-  " O"\r 2 4X"\r\v\v#E\r\v@#E@   lj! \f("\n \f(hG!\v#A E@ \f \nAj"6 \n-  \f\v#E A!Fr \fO!\bA!#AF\r \b \n\v\v!\n#E@ \nAá5j-  " O"\rE" AÇãñ8Iq"\r\v\v#E@ ­!2 \r\r ­!3\v@#E@ 2 3~"1 ­Bÿ"4BV"\r 1 4|!2 \f("\n \f(hG!\v#A E@ \f \nAj"6 \n-  \f\v#E A"Fr \fO!\bA"#AF\r \b \n\v\v!\n#E@ \nAá5j-  " O"\r  3B  2B h )\b"1P"\r\v\v\v\v#E@  \nAá5j-  M"\r\v@#E@ \f("\n \f(hG!\v#A E@ \f \nAj6 \n-  \f\v#E A#Fr \fO!\bA##AF\r \b \v\v!#E@  Aá5j-  K"\r\v\v#E@AôÛ AÄ 6 A !\vB!2\v\v#E@ \f)pB Y"@ \f \f(Ak"6\v 2 \v¬"1"3 1}!1\v\v#E@ Aj$  1!3B  \f(" \f(,k¬}"2 \f)xQ"\r\v@ \tAð G"\r  E"\r   1> \f\v   3T\f\v\v#E@A !\r# A k"$  3Bÿÿÿÿÿÿ?!2@ 3B0Bÿÿ"4§"Aÿ kAýM@ 2B§!\r@ 1P"\v 3Bÿÿÿ"2B\bT"\n 2B\bQE@ \rAj!\r\f\v 2B\b"2 1B R\r  \r \rAqj!\r\vA  \r \rAÿÿÿK"!\r AA j!\f\v@ 1 2P\r  4BÿÿR\r  2B§Ar!\rAÿ!\f\v AþK@Aÿ!\f\vAÿ Aÿ  4P"" k"\rAð J"\n@A !A !\r\f\v 2 2BÀ  !2A !  G@ Aj 1 2A \rk_ ) )B R!\v  1 2 \rf )\b"2B§!\r@ )  ­"1P"\n 2Bÿÿÿ"2B\bT 2B\bQE@ \rAj!\r\f\v 2B\b"2 1B R\r  \r \rAqj!\r\v \rAs \r \rAÿÿÿK"!\r\v A j$   \r 3B "1§Axq" Atrr"6 \f\v\v#E@# A k"$  3Bÿÿÿÿÿÿ?!2~ 3B0Bÿÿ"4§"\rAø kAýM@ 2B 1B<!2 \rAø k­!4@ 1Bÿÿÿÿÿÿÿÿ"1B\bZ@ 2B|!2\f\v 1B\bR\r  2 2B|!2\vB  2 2BÿÿÿÿÿÿÿV"\r!1 4 \r­|\f\v@ 1 2P\r  4BÿÿR\r  2B 1B<B!1Bÿ\f\v \rAþK@B !1Bÿ\f\vAø Aø  4P"" \rk"Að J"\n@B !1B \f\v 2 2BÀ  !2A !  \rG"@ Aj"\n 1 2A k"_ ) )B R!\v  1 2 f )\bB ) "2B<!1@ ­ 2Bÿÿÿÿÿÿÿÿ"2B\bZ@ 1B|!1\f\v 2B\bR\r  1B 1|!1\v 1B\b 1 1BÿÿÿÿÿÿÿV"\r!1 \r­\v!2 A j"$   3B 2B4"3 1"17 \f\v\v#E@  17   37\b\f\v\v#E@A Aj \tAã G"! AF!\v@@@ #AFr@#E@ !@ E"\r  AtX"\r A !A!\f\n\v B 7¨A !\v@@  #!@#E@ \f(" \f(hG!\n\v#A \nE@ \f Aj"\n6 -  \f\v#E A$Fr \fO!\bA$#AF\r \b \v\v!#E@  j- !E"\n\r  :  Aj! A¨j"Aèå  "( !AAA @@ Aj"\rE@ \rA \f\v@ @A!\f\v \r-  "À"A N@ @  6 \v A G\f\vAÜ:( ( E@A E\r  Aÿ¿q6 A\f\v AÂk"A2K\r At(ð7!\f\v \r-  "\vAv"Ak!   AujrAK\r @ Ak! \vAÿqAk"\v Atr"A N@ A 6  @  6 \vA k\f\v E\r \rAj"\r,  "\vA@H\r \v\v A 6 AôÛ A6 A\f\v  6 A~\v"A~F AF"AF"\n\rA !@ Ak" \v @  Atj"\n (6  Aj!\v E"\r  G"\r\v\v#E@  AtAr"At["\r\v\v#E\r\n\v#E@A ! ! A¨j" ( A \v"\r\n\f\v\v #AFr@#E@A ! X"E"\n@A!A !\f\n\v\v@  #!@#E@ \f(" \f(hG!\n\v#A \nE@ \f Aj"\n6 -  \f\v#E A%Fr \fO!\bA%#AF\r \b \v\v!#E@  j- !E"\n@A ! !\f\v  j"\n :   Aj" G"\r\v\v#E@  AtAr"["\r\v\v#E@A! !\f\t\v\v A #! #AFr@@#E@ \f(" \f(hG!\v#A E@ \f Aj"6 -  \f\v#E A&Fr \fO!\bA&#AF\r \b \v\v!#E@  j- !@  j" :   Aj!\fA ! "!\f\v \v\v\v@#E@ \f(" \f(hG!\v#A E@ \f Aj6 -  \f\v#E A\'Fr \fO!\bA\'#AF\r \b \v\v!#E@  j- !"\r\v\v#E@A !A !A !A !\v\v#E@ \f(! \f)pB Y@ \f Ak"6\v \f)x"2  \f(,"\nk¬|"1P"\r  1 3QrE"\r @  6 \v \tAã F"\r @  AtjA 6 \v E"@A !\f\v  j"A :  \f\v\v#E@ \v\v  #!\v#E@  A G"j! 6 \f)x|"1 \f(" \f(,k¬"3|!6\v\v#E@ Aj! - "\r\f\v\v\v#E@ !\f\v\v A #!\v  A #!\v#E@ E"\r Y Y\f\v\v A#!\v#E@ A°j$  \fAj$  !Aj$  A\nG"\r  ( !! ( "\f ( "N@  AtA  "\f6    ! \fAt["!6  ( !\f\v ! \fAtj 6   \fAj"6 @@  \v ( "AÀ9( H"\rAÀ9 Aj"6 \f\v ( "AÀ9( H"\rAÀ9 Aj"6 \f\v\v#E@ Y\v\v  A0j#!#E A(Fr@  #(!\bA(#AF\r \b!\v#A E\r \v\v#E A)Fr@ # A)#AF\r\v\v#E@ A°j$ \v\v#E A*Fr@A´7A*#AF\r\v#E@A \v\v!\b#(  \b6 ##( Aj6 #( "\b  6  \b 6 \b 6\b \b 6\f \b 6 \b 6 \b 6 \b 6 \b \t6  \b \n6$ \b \v6( \b \f6, \b 170 \b \r68 \b 27< \b 37D \b 6L \b 6P \b 6T \b 47X \b 6` \b 6d \b 6h \b 6l \b 6p \b 6t \b 6x \b 57| \b 6 \b 6 \b 6 \b 67 \b 77 \b 6  \b 6¤ \b 6¨ \b 6¬ \b  6° \b !6´ \b "6¸ \b #6¼ \b $6À \b 87Ä \b %6Ì \b ,6Ð \b &6Ô \b \'6Ø \b (6Ü \b )6à \b *6ä \b -6è \b .6ì \b /6ð \b 06ô \b +6ø##( Aüj6 \v×  H@     kAv j"\t    \tAj   \t k"\rAtAj"X!  \tk"AtX!@ \rA H\r  E\r     Atj ü\n  \vA ! !\b@ A L\r  At"@    \tAtjAj ü\n  \vA ! \rA H\r @   \bAtj  Atj( "\n  Atj( "\v# Ak"$ @ AG\r  \v(´" \n(´"\fF\r   \fk\f\vA !\fA ! \n- "@ \nAj!\n@ A@k j AÿqA:   \n Aj"j-  "\r \v\v A@k jA :   \v- "@ \vAj!@  \fj AÿqA:    \fAj"\fj-  "\r \v\v  \fjA :   AF@  A@k=\f\v A@k =\v! Aj$  A L"\v6   A Jj! \bAj!\b  \vj" \rJ\r  H\r \v\v  \rL@ \t  j"\vkAtAj"\n@   \bAtj  Atj \nü\n  \v \b \tj \vkAj!\b\v@  N\r    \tjkAt"E\r    \bAtj  Atj ü\n  \v Y Y\v\vü\t# AÐÀk"$   -  "@@ Aà¿j j AÿqA:     Aj"j-  "\r \v\v Aà¿j jA :   -  "@@ Að¾j j AÿqA:    Aj"j-  "\r \v\vA ! Að¾j jA :   Aà¿j@! Að¾j@!@ A H\r  Aj"Aq!  AO@ Axq!A !@  Alj 6   Ar"Alj 6   Ar"Alj 6   Ar"Alj 6   Ar"Alj 6   Ar"Alj 6   Ar"Alj 6   Ar"Alj 6  A\bj! A\bj" G\r \v  E\r\vA !@  Alj 6  Aj! Aj"  G\r \v\vA !@ A H\r  Aj"Aq! @ AO@ Axq!A !@  Atj 6   Ar"Atj 6   Ar"Atj 6   Ar"Atj 6   Ar"Atj 6   Ar"Atj 6   Ar"Atj 6   Ar"Atj 6  A\bj! A\bj" G\r \v  E\r\vA !@  Atj 6  Aj! Aj"  G\r \v\vA!\b A L\r  E\r @  \bAlj"\tAk! \t( !  \bjAß¿j-  !\nA!@ \t At" j  Ak"Atj(  \n Að¾j j-  Gj"    j( "    JAj"  H"6   G!  Aj!  \r \v  \bG! \bAj!\b \r \v\v  Alj Atj( ! AÐÀj$  \v×# Aðk"$   -  "@@ Aj j AÿqA:     Aj"j-  "\r \v\v Aj jA :   -  "@@ Aj j AÿqA:    Aj"j-  "\r \v\v Aj jA :   Aj@! @ Aj@"E@A!\f\v   H\r A ! A 6  AN@A!@@@ Aj j-   Aj j-  F@  Atj Aj"6 \f\v @  AtjAk( !\f\vA !  AtjA 6 \v Aj!\v  H\r \v\v  A L\r A !A !@   Aj j-   Aj j-  F"j"F@A!\f\v@  j"  N\r  Aj j-   Aj j-  F\r  @  AtjAk( !\f\v Aj!A !\v   J\r \v\v Aðj$  \v«#AF@##( A\fk6 #( "( !  (! (\b!\v#AF@##( Ak6 #( ( !\v#E@# Ak"$ \v#E Er@A³7A #AF\r\v#E@   ( 6p Að j!\v#E AFr@A/ 5A#AF\r\v#E@   Aj6` Aà j!\v#E AFr@Aï, 5A#AF\r\v#E@   A@k6P AÐ j!\v#E AFr@Aß, 5A#AF\r\v#E@   AÙ j6@ A@k!\v#E AFr@AÏ, 5A#AF\r\v#E@   Aj60 A0j!\v#E AFr@A¿, 5A#AF\r\v#E@   Aùj6  A j!\v#E AFr@A, 5A#AF\r\v#E@   Aj6 Aj!\v#E AFr@A¯, 5A#AF\r\v#E A\bFr@Að)A 5A\b#AF\r\v#E@AÛ\vAÆ\f  (¬AF!\v#E A\tFr@ A 5A\t#AF\r\v#E A\nFr@Aâ)A 5A\n#AF\r\v#E@AÛ\vAÆ\f  (°AF!\v#E A\vFr@ A 5A\v#AF\r\v#E@   (´6 \v#E A\fFr@Aï. 5A\f#AF\r\v#E A\rFr@A´7A\r#AF\r\v#E@ Aj$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b##( A\fj6 \v#AF@##( Ak6 #( "( ! (! (\b! (\f!\v#AF@##( Ak6 #( ( ! \v#E@# A0k"$  A<( 6  A j!\v#E  Er@AÑ/ 5A #AF\r\v#E  AFr@A¤!7A#AF\r\v#E  AFr@A\b7A#AF\r\v#E  AFr@A¤!7A#AF\r\v# A<( A J\v#AFr@  Aj#!@#E@A<(  Atj( "( !  (´6   6   Aj6  A@k6\b  AÙ j6\f\v#E  AFr@Aÿ) 5A#AF\r\v#E@ Aj"A<( H\r\v\v\v#E  AFr@A¤!7A#AF\r\v#E@ A0j$ \v\v! #(   6 ##( Aj6 #( "  6    6   6\b   6\f##( Aj6 \v#AF@##( Ak6 #( "( !  (\b! (\f! (! (! (!\v#AF@##( Ak6 #( ( !\v#E@  A\f."E! \v  #AFr@#E Er@AÀ7A #AF\r\v#E@\v\v#E@ Aº\t.!\v #AFr@#E AFr@ $!A#AF\r ! \v   AG#"#AFr@@#E@ (L"A N!\v@@#E@ @ E"\rAÔÜ ( " AÿÿÿÿqG"\r\v@  Aÿq" (PF"\r  (" (F"\r   Aj6   :  \f\v\v#E AFr@  1A#AF\r\v#E\r\v#E@ AÌ j"%  Aÿq" (PF!\v@#E@@ \r  (" (F\r   Aj"6   :  \f\v\v#E AFr@  1A#AF\r\v\v#E@ &! \v\v#E AFr@ $!A#AF\r ! \v#E@  AG"\r\v\v\v#E AFr@  A#AF\r\v#E AFr@  A#AF\r\v#E@\v\v#E AFr@  A#AF\r\v#E A\bFr@A¥7A\b#AF\r\v\v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6  6##( Aj6 \vàA<( A J@@A<(   Atj( Y  Aj" A<( H\r \v\vA<( YAÀ9A6 A<A 6 A<A 6 A<A 6 A°<A AÄü\v A<( A<A 6 A<( " @@  (\b!@  ("@  6\b\f\vA< 6 \v@ @  6\f\vA < 6 \vA¤<A¤<( Ak6   YA<( " \r \v\v\v°¢|~#AF@##( Aà k6 #( "\b( !  \b(\b! \b(\f! \b(! \b(! \b(! \b(!\t \b( !\n \b($!\v \b((!\f \b(,!\r \b(0! \b(4! \b(8! \b(<! \b+@! \b(H! \b(L! \b+P! \b+X! \b(!\v#AF@##( Ak6 #( ( !\v#E@# A@j"$ A°<A AÄü\v A<Z6 AÐ\tA\f." E!\v@ #AFr@#E@A¼X! \v@@@@@  #AFr@#E@  AjA A¬ü\v AÀ9AÀ9( "Aj"6    6   A¥\r)  7  Aª\r)  7 \t  Aë)  7@  Aó(  6H  AÜ)  7 Y  Aä)  7 a  Aì/  ; i  A\f)  7   A\f)  7   A\f)  7 ¥  A\f(  6 ¬  A6¬  A\f6´  AÞ\b(  6   A×\b)  7 ù  A®)  7   Aµ(  6   A¼X" E"\r  AjA A¬ü\v AÀ9AÀ9( "Aj"6    6   AÔ\f)  7  AÜ\f(  6\f  Aß)  7@  Aç(  6H  A\r)  7 Y  A\r)  7 a  Aç(  6   Aë/  ;   BÆä¥«æÙ97 ù  B7°  Aª(  6   A£)  7   A¼X" E"\r  AjA A¬ü\v AÀ9AÀ9( "Aj"6    6   AÖ)  7  AÛ)  7 \t  Aã)  7@  Aë(  6H  A\r)  7 Y  A\r)  7 a  A\r-  : i  Aç(  6   Aë/  ;   BÆä¥«æÙ97 ù  BÐ 7°  A)  7   A(  6   A¼X" E"\r  AjA A¬ü\v AÀ9AÀ9( "Aj"6    6   Aî\v)  7  Aõ\v)  7 \v  AÑ)  7@  AÙ(  6H  Aî)  7 Y  Aö)  7 a  Aý(  6 h  A\f(  6   A\f/  ;   A\n6´  B7¬  AÞ\b(  6   A×\b)  7 ù  A)  7   A(  6   A¼X" E"\r  A\fjA A°ü\v AÀ9AÀ9( "Aj6    6   AÉ\f)  7  AÐ\f(  6 \v  AÅ)  7@  AÍ(  6H  Aõ\f)  7 Y  Aü\f)  7 `  Aç(  "6   Aë/  ";   B07°  AÞ\b(  6   A×\b)  7 ù  A)  7   A(  6   A¼X" E"\r  AjA A¬ü\v AÀ9AÀ9( "Aj"6    6   A)  7  A)  7 \t  A¹)  7@  AÁ(  6H  Aä\f)  7 Y  Aì\f)  7 a  Aô\f-  ": i   6    ;   Bð 7°  AÈ\r-  : ý  AÄ\r(  6 ù  Aþ(  6   A÷)  7   A<( !A<( ! \v#E Er@   AÐ\tA #AF\r\t\v#E@A<( !A<( ! \v#E AFr@   Añ\tA#AF\r\t\v#E\r\v#E AFr@A´7A#AF\r\b\v#E@A \v\v#E AFr@A´7A#AF\r\v#E@A \v\v#E AFr@A´7A#AF\r\v#E@A \v\v#E AFr@A´7A#AF\r\v#E@A \v\v#E AFr@A´7A#AF\r\v#E@A \v\v#E AFr@A´7A#AF\r\v#E@A \v\v#E A\bFr@   A\b#AF\r\v#E A\tFr@A<A<A<AÐ\tAA\t#AF\r\v#E A\nFr@A<A<A<Añ\tA A\n#AF\r\v\v#E@\v#E A\vFr@A7A\v#AF\r\v#E@ A<( 6 Aj! \v#E A\fFr@A1  5A\f#AF\r\v@@#E A\rFr@A7A\r#AF\r\v#E AFr@A"7A#AF\r\v#E AFr@A7A#AF\r\v#E AFr@Aâ\n7A#AF\r\v#E AFr@A\v7A#AF\r\v#E AFr@Aû!7A#AF\r\v#E AFr@A#7A#AF\r\v#E AFr@A´#7A#AF\r\v#E AFr@Aë\b7A#AF\r\v#E AFr@A\n7A#AF\r\v#E AFr@A´\n7A#AF\r\v#E AFr@Aè\r7A#AF\r\v#E AFr@A\v7A#AF\r\v#E AFr@A´\v7A#AF\r\v#E AFr@AÍ\r7A#AF\r\v#E AFr@Añ\n7A#AF\r\v#E AFr@A\t7A#AF\r\v#E AFr@A¼7A#AF\r\v#E AFr@A÷\r7A#AF\r\v#E A Fr@AÆ\n7A #AF\r\v#E A!Fr@A\n7A!#AF\r\v#E A"Fr@A²\r7A"#AF\r\v#E A#Fr@Aß"7A##AF\r\v#E A$Fr@A#7A$#AF\r\v#E A%Fr@AÇ\v7A%#AF\r\v#E A&Fr@Aß\v7A&#AF\r\v#E A\'Fr@Aí7A\'#AF\r\v#E A(Fr@A¡\f7A(#AF\r\v#E A)Fr@A³\f7A)#AF\r\v#E A*Fr@AÀ"7A*#AF\r\v#E A+Fr@Aý\t7A+#AF\r\v#E A,Fr@A7A,#AF\r\v#E A-Fr@A&A 5A-#AF\r\v   A6j#! #E A.Fr@  A\n\fA.#AF\r\v#E@ A6j! \v@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#E@@  \r \b\t\n\v\f\v# " A0k"$ A¼X!\v@ #AFr@#E@ Aj"\nA A¸ü\v \v#E A/Fr@Aù7A/#AF\r#\v#E@ AÀ9( " 6 \v#E A0Fr@A&A 5A0#AF\r#\v#E A1Fr@ \nA<\fA1#AF\r#\v#E A2Fr@AÌ)A 5A2#AF\r#\v  A@k#!#E A3Fr@ A\fA3#AF\r#\v#E@ - ! \v@@@#A  E@ -  "\r\v#E A4Fr@A7A4#AF\r&\v#E\r\v#E@ ! \v  #AFr@#E@A*! ! @ A!l Aÿqj!  - !  Aj!  \r \v AñpAt" (°<!\v@#A E@@ A@k =E" \r (¸"\r \v\v#E A5Fr@A)A 5A5#AF\r\'\v  AÙ j#!#E A6Fr@ A<\fA6#AF\r\'\v#E@ - YE! \v@#E@  \r@ AÀ ;"E" \r  A.;!   F"\r   \r\v\v#E A7Fr@Aè7A7#AF\r(\v#E\r\v#E A8Fr@A)A 5A8#AF\r\'\v \v Aj#!\v#E A9Fr@ \vAä \fA9#AF\r\'\v#E A:Fr@AÖ\'A 5A:#AF\r\'\v \t Aùj#!\t#E A;Fr@ \tA\fA;#AF\r\'\v#E@ - ùE@ \tA\f/  ;  \tA\f(  6  \vA ! \v#E A<Fr@Aª)A 5A<#AF\r\'\v \f Aj#!\f#E A=Fr@ \fA\fA=#AF\r\'\v#E A>Fr@AÙ(A 5A>#AF\r\'\v  Aj#!#E A?Fr@ A\fA?#AF\r\'\v#E@  AjAF"6¬\v#E AÀ Fr@A¯(A 5AÀ #AF\r\'\v  Aj#!#E AÁ Fr@ A\fAÁ #AF\r\'\v#E@ Aj! A 6´  AF"6°\v@#E@   \nj"-  "Aü G!\r\v@ \r#AFr@#A E\r@#E@  j"-  " Aü G!\n\v@ \n#AFr@#A  E\r@#E@   j"-  "Aü G!\v@ #AFr@#A E\r@#E@  \vj"-  " Aü G!\v@ #AFr@#A  E\r@#E@   \tj"-  "Aü G!\v@ #AFr@#A E\r@#E@  \fj"-  " Aü G!\v@ #AFr@#E@  \rAÀ9AÀ9( Aj6  A<( !A<( ! \v#E AÂ Fr@   AÐ\tAÂ #AF\r9\v#E@A<( !A<( ! \v#E AÃ Fr@   Añ\tAÃ #AF\r9\v#E@  ( " 6 \v#E AÄ Fr@Aë- 5AÄ #AF\r9\v#E\r\v#E@ A/:  \v\v#E@ Aj!\f\v\v\v#E@ A/:  \v\v#E@  Aj! \f\v\v\v#E@ A/:  \v\v#E@ Aj!\f\v\v\v#E@ A/:  \v\v#E@  Aj! \f\v\v\v#E@ A/:  \v\v#E@ Aj!\f\v\v\v#E@ A/:  \v\v#E@  Aj! \f\v\v\v#E AÅ Fr@A¬7AÅ #AF\r&\v#E\r\v#E AÆ Fr@Aþ7AÆ #AF\r%\v\v#E@ Y\v\v#E@ A0j" $ \f\v\v#E AÇ Fr@A´7AÇ #AF\r"\v#E@A \v\v#E\r\v#E@A<( " E!\v #AFr@#E AÈ Fr@Aï7AÈ #AF\r!\v#E\r\v#E@A<( "A   Ak" A \v#E AÉ Fr@AÉ #AF\r \v#E\r\v#E@A !\t# Aà k" $   A 6|A !\v#E AÊ Fr@A¯ 7AÊ #AF\r\v#E AË Fr@A¼$A 5AË #AF\r\v   A  j#!#E AÌ Fr@ A<\fAÌ #AF\r\v#E@  -   !\v #AFr@#E@A<( !\v@@#E@@ À!@@ Aá kAÿqAM"@ Aá k!\f\v AÁ kAÿqAM"@ AÁ k!\f\vA! AÿqA G\r\v E"\r  Atj( "E"\r\v Aj"  A  jj-  "\r \v E"\r   Aj  Aü j  (|"A L"\r   6@  A@k!\v#E AÍ Fr@Aí/ 5AÍ #AF\r"\v A¤!#!#E AÎ Fr@A¤!7AÎ #AF\r"\v#E AÏ Fr@A\b7AÏ #AF\r"\v#E AÐ Fr@A¤!7AÐ #AF\r"\v#E@  A0j!A !\v@#E@  Aj Atj( "( !  (´"\t6    6    Aj6$   A@k"6(   AÙ j6,  A j!\v#E AÑ Fr@Aÿ) 5AÑ #AF\r#\v#E@  Aj"G"\r\v\v#E\r\v#E AÒ Fr@A­7AÒ #AF\r!\v#E@  A  j@!A<( "\nA J!\v #AFr@#E@AA AJ"!\vA<( !  Aj!\fA !\v@#E@  A  j At"\r j( "Aj"!A !@ - "A F"\r @ AÿqE"\r AK"\r  AÐ j j :    Aj"j-  "A G"\r \v\v  AÐ j" jA :    \vJ!\v@#A E@  A  j  AÐ j" \vJ"\r\v  \t#"E#AFr@#E AÓ Fr@A¤!7AÓ #AF\r%\v#E AÔ Fr@A\b7AÔ #AF\r%\v#E AÕ Fr@A¤!7AÕ #AF\r%\v# A<( \v!\v#E@  \rj( "( ! \f (´6    AÙ j6\f   A@k"6\b   Aj"6   6 \v#E AÖ Fr@Aÿ)  5AÖ #AF\r$\v#E@A<( !\n \tAj!\tA<( !\v\v#E@ \n Aj"J"\r\v\v#E@A¤!! \tA J"\r\v\v A#!\v#E A× Fr@ 7A× #AF\r \v\v#E@  Aà j" $ \f\v\v#E@# A k" $ \v#E AØ Fr@AÕ 7AØ #AF\r\v#E AÙ Fr@Aå$A 5AÙ #AF\r\v#E AÚ Fr@  A\fAÚ #AF\r\v#E@  -  "  !A*!@ A!l Aÿqj! - ! Aj! \r \v AñpAÐ\vAt"(°<!\v@@#A E@@ A@k  =E"\r (¸"\r \v\v#E AÛ Fr@Aï7AÛ #AF\r \v#E\r\v#E AÜ Fr@ AÜ #AF\r\v\v#E@  A j" $ \f\v\v#E@A !# A k" $ A !\v#E AÝ Fr@Aû 7AÝ #AF\r\v#E AÞ Fr@Aú$A 5AÞ #AF\r\v   A0j#!#E Aß Fr@ Aä \fAß #AF\r\v#E@  - 0E!\v@#E@ \rA<( "A L!\v@#E@ \r  A j!A<( !\v@#E@ At"\t j( "Aj  A0j"\v!\n\v@#E@@ \n\r  A@k  A0j"\v"\n\r  AÙ j  A0j"\vE"\n\r\v E!\v #AFr@#E Aà Fr@A¤!7Aà #AF\r"\v#E Aá Fr@A\b7Aá #AF\r"\v#E Aâ Fr@A¤!7Aâ #AF\r"\v#  \tA<( j( \v!\v#E@ ( !  (´6    AÙ j6   A@k"6   Aj6   6  Aj!\v#E Aã Fr@Aÿ) 5Aã #AF\r!\v#E@A<( !A<( ! Aj!\v\v#E@ Aj" H"\r\v\v#E@ A L"\r\v#E Aä Fr@A¤!7Aä #AF\r\v#E@   6 \v#E Aå Fr@Aþ0  5Aå #AF\r\v#E\r\v#E Aæ Fr@Aù7Aæ #AF\r\v\v#E@  A j" $ \f\v\v#E@# " A k"$ A !\v#E Aç Fr@AÝ7Aç #AF\r\v#E Aè Fr@A$A 5Aè #AF\r\v#E Aé Fr@ A\fAé #AF\r\v#E@A!\vA<( "\fA L! \v@@#A  E\r @#E@A<( !\t@@ \t Atj( "\nAùj! ! @@  -  ! -  "A! E"\r E"\r  Aj!  Aj! AÀ" À"F"\r \v  k\f\v À AÀ"k\vE" \r \f Aj"J\r \v \vE" \r\f\v\v#E Aê Fr@ \nAê #AF\r\v#E@A !\v Aj"A<( "\fH" \r\v\v#E\r\v#E Aë Fr@Aä7Aë #AF\r\v\v#E@ A j" $ \f\v\v#E@# " AÐk"$ A !\v#E Aì Fr@A¡$\r!\bAì #AF\r \b! \v#E@A<( "A L!\v@@@#E@ \rA<( !@ At j( "(   G"@  Aj"G"\r\f\v\v\v#E Aí Fr@ Aí #AF\r\v#E Aî Fr@Aà7Aî #AF\r\v#E@  Aj"6P AÐ j! \v#E Aï Fr@A\'  5Aï #AF\r\v   Aà j#! #E Að Fr@  A<\fAð #AF\r\v#E@ - `" E"\rA !@@  Aÿq" Aü G"@  \r  Aà j" >\f\v  Aà jjA/:  \v Aj" Aà jj-  ! \f \v \v\v#E Añ Fr@A7Añ #AF\r\v#E\r\v#E@  A@k"6@ A@k! \v#E Aò Fr@Aÿ&  5Aò #AF\r\v   Aà j#! #E Aó Fr@  A\fAó #AF\r\v#E@ - `"E! \v@#E@  \r Aà j!A*! ! @ A!l  Aÿqj! - !  Aj!  \r \v AñpAt(°<"E! \v@#E@  \r@ A@k Aà j"=" @ (¸"\r\f\v\v  F" \r\v#E Aô Fr@A7Aô #AF\r\v#E\r\v#E@ Aà j" @A !@@ Aÿq" Aü G"@  \r  Aà j" >\f\v  Aà jjA/:  \v Aj" Aà jj-  !\f \v \v\v#E Aõ Fr@AÍ7Aõ #AF\r\v\v#E@  AÙ j"60 A0j! \v#E Aö Fr@Aî&  5Aö #AF\r\v   Aà j#! #E A÷ Fr@  A<\fA÷ #AF\r\v#E@ - `" E!\v@#E@ \r@ Aà jAÀ ;"E"\r  A.;! Aà j" F"\r  E"\r A !@@  Aÿq" Aü G"@  \r  Aà j" >\f\v  Aà jjA/:  \v Aj" Aà jj-  ! \f \v \v\v#E Aø Fr@Aï7Aø #AF\r\v\v#E@  Aj"6  A j! \v#E Aù Fr@AÛ&  5Aù #AF\r\v   Aà j#! #E Aú Fr@  Aä \fAú #AF\r\v#E@@ - `" E"\r A !@@  Aÿq" Aü G"@  \r  Aà j>\f\v  Aà jjA/:  \v Aj" Aà jj-  ! \f \v \v  Aùj"6 Aj! \v#E Aû Fr@A³&  5Aû #AF\r\v   Aà j#! #E Aü Fr@  A\fAü #AF\r\v#E@@ - `" E"\r A !@@  Aÿq" Aü G"@  \r  Aà j" >\f\v  Aà jjA/:  \v Aj" Aà jj-  ! \f \v \v  Aj"6 \v#E Aý Fr@AÇ& 5Aý #AF\r\v   Aà j#! #E Aþ Fr@  A\fAþ #AF\r\v#E@@ - `" E\r A !@@  Aÿq" Aü G@  \r  Aà j>\f\v  Aà jjA/:  \v Aj" Aà jj-  ! \f \v \vA<( !A<( ! \v#E Aÿ Fr@   AÐ\tAÿ #AF\r\v#E@A<( !A<( ! \v#E AFr@   Añ\tA#AF\r\v#E AFr@AØ7A#AF\r\v\v#E@ AÐj" $ \f\v\v#E@# " Ak"$ A !\v#E AFr@AÐ%\r!\bA#AF\r \b! \v#E@A<( "A J!\v@@#A E@A<( !@ At j( "(   F"\r Aj" G"\r \v\v#E AFr@A7A#AF\r\v#E\r\v#E AFr@ A#AF\r\v#E AFr@A(A 5A#AF\r\v   Aj#! #E AFr@  A\n\fA#AF\r\v#E@ - AßqAÙ G! \v  #AFr@#E AFr@Aå7A#AF\r\v#E\r\v#E@A<( "@@ (\b!   ( F@@ ("@   6\b\f\vA<  6 \v@  @   6\f\vA < 6 \vA¤<A¤<( Ak6  Y\v  !  \r \v\v@ A<( "Ak" N\r  As jAt"E\r A<(  Atj"Aj!   ü\n  \vA<  6 A<( ! A<( "A<( "L"@A< AtA  "6 A<   At[" 6 A<( !\v At  j 6 A< Aj6 A<( !A<( ! \v#E AFr@   AÐ\tA#AF\r\v#E@A<( !A<( ! \v#E AFr@   Añ\tA#AF\r\v#E AFr@A­7A#AF\r\v\v#E@ Aj" $ \f\v\v#E@A<( "E! \v@  #AFr@#E AFr@A´7A#AF\r\v#E\r\v#E@A<(  AtjAk( !A< Ak6  A@k! - @"A*! ! @ A!l Aÿqj!  - !  Aj!  \r \v AñpAÐ\vAt" (°<!\v@#E@ @@ A@k =E" \r (¸"\r \v\v A<( !A<( ! \v#E AFr@   AÐ\tA#AF\r\v#E@A<( !A<( ! \v#E AFr@   Añ\tA#AF\r\v#E AFr@Aé7A#AF\r\v#E AFr@ A#AF\r\v#E\r\v#E AFr@A«7A#AF\r\v#E@A<( ! A<( "A<( "N@A< AtA  "6 A<   At[" 6 A<( !\v At"  j 6 A< Aj" 6 \v\v#E\r\v#E@A<( E! \v@  #AFr@#E AFr@Að7A#AF\r\v#E\r\v#E AFr@A7A#AF\r\v#E AFr@AÖ$\r!\bA#AF\r \b! \v#E@A<( A A<( Ak"AAA   AF"  AFA<( !A<( ! \v#E AFr@   AÐ\tA#AF\r\v#E@A<( !A<( ! \v#E AFr@   Añ\tA#AF\r\v#E AFr@Aª7A#AF\r\v#E AFr@A#AF\r\v\v#E\r\v#E AFr@Aò7A#AF\r\v#E@A!A ! A<( "A L"\r\v@#E@A<( !@@  At j( "(¬AF"\r   Aj" J"\r \v E" \r\f\v\v#E AFr@ A#AF\r\v#E@A !  Aj" A<( "H"\r\v\v#E\r\v#E AFr@Aì7A#AF\r\v#E\r\v#E@A<( !A<( ! \v#E AFr@   AÐ\tA#AF\r\v#E@A<( !A<( ! \v#E AFr@   Añ\tA#AF\r\v#E AFr@A­7A#AF\r\v#E@A<(  A@k$ A ! \f\v\v#E@# " Að k"$ \v#E AFr@A³7A#AF\r\v#E AFr@A¿7A#AF\r\v#E@A<( !A<( ! \v#E A Fr@   AÐ\tA #AF\r\v#E@A<( !A<( ! \v#E A¡Fr@   Añ\tA¡#AF\r\v#E@A!\v@@@#E@A¼X" E"\r  Aj"A A¸ü\v    6  Aá 6`  Aÿÿq"An"ApAá j6h  A¤nAá j6d   AlkAá jAÿÿq6l Aà j!\v#E A¢Fr@ AÅ 8A¢#AF\r\v#E@  6P AÐ j!  A@k!\v#E A£Fr@ A 8A£#AF\r\v#E@   Ap"6´  AÔ)  7 ^  AÏ)  7 Y   Aj"AÎ G" \r\v\v#E@AÀ9AÎ 6 A<( (¬¸" A@k!!\t!\n!\v!\f!\r  - @!A !@A*! !@ " @ A!l  Aÿqj! - !  Aj!  \r \v AñpAÐ\vAt(°<" E"@A!\f\v@  A@k ="A G! E"\r  (¸" \r \v\v Aj"A\'G\r \v \rk" ·D    .A£"D     @@¢!\v #AFr@#E A¤Fr@Aß7A¤#AF\r\v\v#E@  \n \tk·D    .A£"D     @@¢"9@ A@k! \v#E A¥Fr@A±*  6A¥#AF\r\v#E@  \f \vk·D    .A£D     @@¢"90 A0j! \v#E A¦Fr@AÏ*  6A¦#AF\r\v#E@  9  A j! \v#E A§Fr@Aí*  6A§#AF\r\v   D-Cëâ6?d#" #AFr@#E@   £"9 Aj! \v#E A¨Fr@A¢0  6A¨#AF\r\v\v#E@\v#E A©Fr@A<A<A<AÐ\tAA©#AF\r\v#E@ A<( " 6 \v#E AªFr@A×0 5Aª#AF\r\v#E@ Að j" $ \f\v\v#E A«Fr@A´7A«#AF\r\v#E@A \v\v#E\r\v#E@AÝ\tA\f." E!\v@ #AFr@#E A¬Fr@A©7A¬#AF\r\v#E\r\v#E A­Fr@   A­#AF\r\v#E A®Fr@AÝ\tAÐ\tA®#AF\r\v#E@\v#E A¯Fr@A<A<A<AÐ\tAA¯#AF\r\v#E@\v#E A°Fr@A7A°#AF\r\v\v#E\r\v#E@AÐ\tA\f." E!\v #AFr@#E A±Fr@A7A±#AF\r\v#E\r\v#E A²Fr@   A²#AF\r\v#E A³Fr@AÐ\tAÝ\tA³#AF\r\v#E@ AÝ\t6 \v#E A´Fr@A, 5A´#AF\r\v#E\r\v#E@A !# A@j" $ A¼\tAº\t."E!\v@ #AFr@#E AµFr@A7Aµ#AF\r\v#E\r\v#E A¶Fr@A+AÇ A 3!\bA¶#AF\r \b!\v#E@A<( A J!\v #AFr@#E@  A(j!  A,j!\t  A0j!\n  A j!  A$j!\v@#E@A<(  Atj( "( !\v )°! (¬!\f  Aj6   Aùj6   Aj"\r6  \t \f6  \n 7    \v6   Aj6   A@k"\v6   AÙ j6  Aj!\v#E A·Fr@ A- /A·#AF\r\v#E@ Aj"A<( H"\r\v\v\v#E A¸Fr@  A¸#AF\r\v#E@  A¼\t6 \v#E A¹Fr@AÓ+  5A¹#AF\r\v\v#E@  A@k" $ \f\v\v#E@A ! A !A !\vA !\rA !A !A !# AÀk"$  A :  A :  A : â A : Ä A : ¦ A :  A : ê A : Ì A : ® A :  B 7 B 7x B 7p B 7h B 7`A<( "A J"A<( !@  \vAtj( "\t(´! \t(°! \t(¬!A!  A J@ \tAùj!A !A !\n@ Aj \nAlj!  !@@ -  !  -  "\fA!\b \fE"\f\r E"\f\r Aj!  Aj!  AÀ" \bÀ"\fF\r \v \f k\f\v \bÀ AÀk\vE@ Aà j \nAtj" ( Aj!   6 A!\v \nAj"\n G\r \v E! \v AF! AF! \vAj!\v@  E\r  A\tJ\r  Aj Alj \tAùj> At" Aà jjA6  Aj!\v  j!  j!  j!  \vG\r \v   \v! \v#E AºFr@A7Aº#AF\r\v#E@   6P AÐ j! \v#E A»Fr@AÖ.  5A»#AF\r\v#E@  6@ A@k! \v#E A¼Fr@A¤.  5A¼#AF\r\v#E@  60 A0j! \v#E A½Fr@A.  5A½#AF\r\v#E@  6  A j! \v#E A¾Fr@A/  5A¾#AF\r\v#E@ A<( 6 Aj! \v#E A¿Fr@A½.  5A¿#AF\r\v   A J#" #AFr@@#E@  Aj \rAlj6   \rAt" Aà jj( " 6\v#E AÀFr@A. 5AÀ#AF\r\v#E@ \rAj"\r G" \r\v\v\v#E@ AÀj" $ \f\r\v\v#E@A !# "Ak"$ A ! \v#E AÁFr@A¡7AÁ#AF\r\v#E@A<( "A J!\v@ #AFr@@#E@  !   Aj" J!\v #AFr@#E@A<( !  !\v@#E@ At j( "\tA@k"\n At j( "\vA@k=E!\f\v \f#AFr@#E@  \n6   \vAj6\b  \tAj"6\v#E AÂFr@Aì+ 5AÂ#AF\r\v# A!A<( !A<( \v!\v#E@  Aj"J"\t\r\v\v\v#E@   H"\r\v\v#A E\r\v#E AÃFr@A×7AÃ#AF\r\v\v#E@ Aj" $ \f\f\v\v#E@# A k" $ \v#E AÄFr@AÔ7AÄ#AF\r\v#E@A<( E!\v@#E@ @AÅ!\f\vA¤!!\v#E AÅFr@A¤!7AÅ#AF\r\v#E AÆFr@A\b7AÆ#AF\r\v#E AÇFr@A¤!7AÇ#AF\r\v#E@A<( "E"\r  Aj!\v@#E@ ( "( !  (´6    AÙ j6\f   A@k"6\b   Aj"6   6 \v#E AÈFr@Aÿ)  5AÈ#AF\r\v#E@ (\b"\r\v\v\v#E AÉFr@ 7AÉ#AF\r\v#E@  A j" $ \f\v\v\v#E@A !\f# A0k"\n$ A<( "\vE! \v@  #AFr@#E AÊFr@Að7AÊ#AF\r\v#E\r\v#E@A \v \vAN!\r \vAtX!@A<( "A L\r  At" @ A<( "  ü\n  \v AF\r  Av!@ "Ak"" !@  At"Aj!\t Ar" H"@     At j( (´"  Atj( (´H!\v  \tJ@ \t  At j( (´"  \tAtj( (´H!\v   G"@   Atj" ( !\t    Atj"( 6   \t6  ! \f\v\v AN\r \v\v \n \r6  \nA j! \v#E AËFr@A©/  5AË#AF\r\v#E AÌFr@A¤!7AÌ#AF\r\v#E AÍFr@A\b7AÍ#AF\r\v#E AÎFr@A¤!7AÎ#AF\r\v   \vA L#! @@@#E@  \rA<( "A L" \r \nAj!A !\v\v@#E@ ( " (´"A J!\v #AFr@#E@  ( !\t  6  \n  AÙ j6\f \n  A@k"6\b \n  Aj" 6 \n \t6 \v#E AÏFr@Aÿ) \n5AÏ#AF\r\v \f \fAj#!\f\v#E@   AtjAk( "6  Ak!A !A ! @ At"Aj!\t Ar" H"@   (´"  Atj( (´H! \v  \tJ@ \t    At j( (´"  \tAtj( (´H! \v   G"@  Atj   Atj"( 6   6   !\f\v\v \r \vAj"\vJ" @ AJ!  !  \r\v\v\v#E AÐFr@A¤!7AÐ#AF\r\v#E@ \f\r\f\v\v#E AÑFr@A¤!7AÑ#AF\r\v\v#E AÒFr@A7AÒ#AF\r\v\v#E@ Y\v\v#E@ \nA0j" $ \f\n\v\v#E@# " Ak"$ A !\v\v#E AÓFr@A 7AÓ#AF\r\f\v#E AÔFr@A \'A 5AÔ#AF\r\f\v   Aj#! #E AÕFr@  Aä \fAÕ#AF\r\f\v#E@ - " Aj!A*!@ Aÿq" A!lj! - ! Aj! \r \v AñpAÐ\vAt" (°<!\v@@#E@ @@ A@k Aj"=E" \r (¸"\r \v\v Aj!A !A<( "A J" @ Aq!\fA<( !\rA !@ AO@ Aüÿÿÿq!\t@ \r Atj"(\f!\n (\b!  (! ( "(  F! \n        ( F"   ( F  \n( F"! Aj! \vAj"\v \tG\r \v \fE" \r\vA !@  \r Atj( "\v( F!  \v   ! Aj! \f Aj"G" \r \v\v \r\v\v#E AÖFr@A7AÖ#AF\r\v#E\r\v#E@  (´Aj6´A<( "@@ (\b!  (  F"@@ ("\t@ \t  6\b\f\vA<  6 \v@  @   \t6\f\vA < \t6 \vA¤<A¤<( Ak"6  Y\v  !  \r \v\v@A¤<( "\tA\nH\r A <( " E\r   (\b!@  ("\n@ \n 6\b\f\vA< 6 \v@ @  \n6\f\vA < \n6 \vA¤< \tAk6   Y\vA\fX" A 6   6   A<( "6\b @   6\vA<  6 A <( E@A <  6 \vA¤<A¤<( Aj6 A<( !A<( ! \v#E A×Fr@   AÐ\tA×#AF\r\r\v#E@A<( !A<( ! \v#E AØFr@   Añ\tAØ#AF\r\r\v#E@  (´6\b  A@k6  Aj" 6 \v#E AÙFr@AÉ- 5AÙ#AF\r\r\v\v#E@ Aj" $ \f\t\v\v  A #! #E AÚFr@A%\r!\bAÚ#AF\r\v \b!\v#E@Aû!A<( "A L!\v@#E@ \rA<( !@  At j( "(  G"@   Aj" G"\r\f\v\v@ Ak"  L"\r  At  At" kAk"E"\r    j" Aj!    ü\n  \vA< 6  YA<( !A<( ! \v#E AÛFr@   AÐ\tAÛ#AF\r\f\v#E@A<( !A<( ! \v#E AÜFr@   Añ\tAÜ#AF\r\f\v A»#!\v#E AÝFr@ 7AÝ#AF\r\v\v#E\r\v A #!#E AÞFr@Aí%\r!\bAÞ#AF\r\n \b!\v#E@A<( "\tA L!Aû! \v@@#E@ \rA<( !@   Atj"\n( "( G@ \t Aj"G"\r\f\v\v A@k! - @"A*! ! @ A!l Aÿqj!  - !  Aj!  \r \v AñpAÐ\vAt" (°<!\v #AFr@@#E@ A@k =E! \v  #AFr@#E AßFr@A÷7Aß#AF\r\v#E\r\v#E@ (¸"\r\v\v\v#E@@  \tAk"N\r  \tAt At"kAk" E\r  \n  jAj  ü\n  \vA< 6  A<( !A<( ! \v#E AàFr@   AÐ\tAà#AF\r\f\v#E@A<( !A<( ! \v#E AáFr@   Añ\tAá#AF\r\f\v  A#! \v#E AâFr@  7Aâ#AF\r\v\v\v#E\r\v#E@A<( E!A ! \v #AFr@#E AãFr@A7Aã#AF\r\n\v#E\r\v#E AäFr@Aº7Aä#AF\r\t\v#E@A<( A L"\r\v@#E@  At"A<( j( !\v#E AåFr@ Aå#AF\r\n\v#E@  Aj" A<( H"\r\v\v#E\r\v#E@A !# AÐ k"$ A<( E! \v@#A  E@AÈ!\f\f\v#E AæFr@A7Aæ#AF\r\t\v \fA¤!#!\f#E AçFr@A¤!7Aç#AF\r\t\v#E AèFr@A\b7Aè#AF\r\t\v#E AéFr@A¤!7Aé#AF\r\t\v#E@A<( "\vA L" \r Aj!\v@#E@ \vA L" \r Aüÿÿÿq! Aq!\rA !\tA<( !A!\nA !@@ @  \tAtj( ( !A !\bA !A !A !A ! @ AO@@AAAA  A j Atj" (  F  ( F  (\b F   (\fF! Aj!  Aj"G\r \v !  \rE"\r\v@A    At" A jj( F!  Aj!  \bAj"\b \rG"\r \v\v \r\v \n  \tAtj( " ( "H!    !  \n !\n\v \v \tAj"\tG\r \v E" \r ( !  (´6   AÙ j6\f  A@k6\b  Aj" 6  6 \v#E AêFr@Aÿ) 5Aê#AF\r\n\v#E@ At" A jj \n6  A\bK" \r Aj"A<( "\vH" \r\v\v\v#E AëFr@ \f7Aë#AF\r\b\v#E@ AÐ j" $ \f\v\v A #!#E AìFr@AÃ\'\r!\bAì#AF\r \b!\v#E@A!A<( "A L! \v@#E@  \rA<( !@   Atj( " ( G"@  Aj"G" \r\f\v\v    (°AG"6°\v#E AíFr@  AÐ\tAí#AF\r\b\v#E@A<( !A<( !\v#E AîFr@  Añ\tAî#AF\r\b\v#E AïFr@A×#A 5Aï#AF\r\b\v#E@AÛ\vAÆ\f  (°AF! \v#E AðFr@  A 5Að#AF\r\b\v A#!\v#E AñFr@ 7Añ#AF\r\v#E\r\v#E AòFr@AÖ7Aò#AF\r\v#E@A!A<( "A L!A ! \v@#A E\r @#E@A<( !@@  At j( "(°AF"\r   Aj" J"\r \v E" \r\f\v\v#E AóFr@ Aó#AF\r\b\v#E@A !  Aj" A<( "H"\r\v\v#E\r\v#E AôFr@AÎ7Aô#AF\r\v#E\r\v A #!#E AõFr@AÃ\'\r!\bAõ#AF\r \b!\v#E@A!A<( "A L! \v@#E@  \rA<( !@   Atj( " ( G"@  Aj"G" \r\f\v\v    (¬AG"6¬\v#E AöFr@  AÐ\tAö#AF\r\v#E@A<( !A<( !\v#E A÷Fr@  Añ\tA÷#AF\r\v#E AøFr@Aô#A 5Aø#AF\r\v#E@AÛ\vAÆ\f  (¬AF! \v#E AùFr@  A 5Aù#AF\r\v A#!\v#E AúFr@ 7Aú#AF\r\v#E\r\v#E AûFr@AÙ7Aû#AF\r\v\v#E AüFr@AÆA 5Aü#AF\r\v   A j#! #E AýFr@  A\fAý#AF\r\v#E\r\v\v#E@  \v \v!\b#(  \b6 ##( Aj6 #( "\b  6  \b 6 \b 6\b \b 6\f \b 6 \b 6 \b 6 \b \t6 \b \n6  \b \v6$ \b \f6( \b \r6, \b 60 \b 64 \b 68 \b 6< \b 9@ \b 6H \b 6L \b 9P \b 9X##( Aà j6 A \v@  "Aj!  ,  "\r \vA!@@@ AÿqA+k \vA !\v  ,  !  !\vA !  A0k"A\tM@@  A\nl k!  , ! Aj! A0k"A\nI\r \v\vA   k   \v   A F  A\tkAIr\vÊ~# Ak"$ A! ! # A k"$ AB AjVA )! A\bj"A 6\f  BëÜ"7    BëÜ~}>\b   )7\b   )\b7 A \v!  A j$ @  \r  ) "BãU\r  (\bAèm" ¬Bÿÿÿÿ BÀ=~"}U\r    §j!\v Aj$  \v¨#AF@##( A\bk6 #( "( !  (!\v#AF@##( Ak6 #( ( !\v#E Er@  !!A #AF\r !\v#E@  (\f!\v#E AFr@     A#AF\r\v#E@  -  AqE@  (8!  (4"@  68\v @  64\vA¸Ü (   F@A¸Ü  6 \v  (`Y  Y\v\v\v!#(  6 ##( Aj6 #( "  6   6##( A\bj6 \v¾~#AF@##( Ak6 #( "( !  (\b! (\f! )! (!\v#AF@##( Ak6 #( ( !\v   E#"#AFr@#E@AØ:( ! \v  #AFr@#E@AØ:( ! \v#E Er  !!A #AF\r  \v!\v#E@AøÛ ( ! \v  #AFr@#E@AøÛ ( ! \v#E AFr@  !!A#AF\r ! \v    r#!\v#E@A¸Ü ( ! \v  #AFr@@#E@  ("  (G!\v #AFr@#E AFr@  !!A#AF\r !\v   r#!\v#E@  (8" \r\v\v\v#E@ \v\v#E@  ("  (F!\v@#E@ \r  ($!\v#E AFr@  A A   !A#AF\r !\v#E@  ("\rA\v\v#   ("  (\b"G\v#AFr@#E@  k¬!  ((!\v#E AFr@   A \n A#AF\r\v\v#E@  A 6  B 7  B 7A \v \v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  7##( Aj6 A \v»#AF@##( A\bk6 #( "( !  (!\v#AF@##( Ak6 #( ( !\v#E@  (H"Ak!    r6H  (  (G!\v #AFr@#E@  ($!\v#E Er@  A A   A #AF\r\v\v#E@  A 6  B 7  ( "Aq@   A r6 A\v    (,  (0j"6\b   6 AtAu\v \v!#(  6 ##( Aj6 #( "  6   6##( A\bj6 A \vË#AF@##( Ak6 #( "( !  (! (\f! (! (\b!\v#AF@##( Ak6 #( ( !\v#E@# Ak"$ A!\v#E Er@  "!A #AF\r !\v@#E@ \r  ( ! Aj!\v#E AFr@   A  !A#AF\r ! \v#E@  AG\r - !\v\v#E@ Aj$  \v \v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6##( Aj6 A \v#AF@##( Ak6 #( "( !  (\b! (\f! (!\v#AF@##( Ak6 #( ( !\v#E@  (L"A N!\v@#E@ @ E"\rAÔÜ ( " AÿÿÿÿqG"\r\v  ("  (\bG"@   Aj6 -  \v\v#E Er@  #!A #AF\r ! \v#E@  \v\v#E@  AÌ j"%  ("  (\bG!\v #Eq@   Aj6 -  \f\v#E AFr  #!A#AF\r   \v\v! #E@ &  \v \v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f##( Aj6 A \v     ( " Aÿÿÿÿ  6   \v  ( !  A 6  \v  @    ü\n  \v\v©#AF@##( Ak6 #( "( !  (\b! (\f! (! (! (! (!\v#AF@##( Ak6 #( ( !\b\v#E@Aó!  !\v@@@#E@ (" (\b"F!\v@#E@@ \r  A\n  k4"@  ("kAj\f\v (\b ("k\v!      I"\'  (" j"6  j! \r  k"E\r  (\bF"\r   Aj6 -  !\f\v\v#E \bEr@ #!A #AF\r !\v#E@ A N"\rA !   F\r -  AqE\r\f\v\v#E@  :   Aj! AÿqA\nF"\r Ak"\r\v\v\v#E@  E@A \v A :    !\v\v#E@ \v \v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6  6  6##( Aj6 A \v  @    ü\v \v\v>  (<!# Ak" $    Aÿq  A\bj\tV!  )\b!  Aj$ B  \vé# A k"$    ("6  (!  6  6   k"6  j!@@@  (< AjA\br Aj  F""AA " A\fjV@ !\f\v@  (\f"F\r A H@ !\f\v A\bA   ("\bK"\tj"  \bA  \tk"\b ( j6  A\fA \tj" (  \bk6   k!  (< "  \tk" A\fjVE\r \v\v AG\r\v    (,"6   6     (0j6 \f\v  A 6  B 7    ( A r6 A  AF\r   (k\v! A j$  \vØ# A k"$   6    (0"A Gk6  (,!  6  6A !@@    (< AjA A\fjV  (\f"A J\rA A \v  ( r6 \f\v !  ("M\r     (,"6     kj6\b  (0@   Aj6  jAk -  :  \v !\v A j$  \v\v   (<\bV\vÃ# Ak"$ @@Aã ,  ;E@AôÛ A6 \f\vA! "A+;E@ -  Aò G!\v Ar  Aø ;"A r  Aå ;" AÀ r -  "Aò F"Ar  A÷ F"A\br  Aá F! A¶6 A   Ar " A`O@AôÛ A   k6 A! \v  A H\r  !# A k"$ @@Aã ,  ;E@AôÛ A6 \f\vA\tX"\r\vA \f\v A A) A+;E@ A\bA -  Aò F6 \v@ -  Aá G@ ( !\f\v AA "A\bqE@  A\br6 A Aj\v  ( Ar"6 \v A6P A\b60  6<  Aj6,@ A\bq\r   Aj6  A¨ \r  A\n6P\v A6( A6$ A6  A6\fAýÛ -  E@ A6L\v A¸Ü ( "68 @  64\vA¸Ü  6  \v! A j$  "\r  \b\vA !\v Aj$  \vã#AF@##( Ak6 #( "( !  (! (\b! (\f!\v#AF@##( Ak6 #( ( !\v#E@# Ak"$   6\f\v#E Er@    LA #AF\r\v#E@ Aj$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f##( Aj6 \vY    (H"Ak r6H  ( "A\bq@   A r6 A\v  B 7    (,"6   6     (0j6A \và#AF@##( Ak6 #( "( !  (! (\b! (\f!\v#AF@##( Ak6 #( ( !\v#E@# "Ak"$   :   (!\v@#E@@    0\r  (\v  ("F\r   (P AÿqF\r    Aj6  :  \f\v Aj!  ($!\v#E Er@   A  !A #AF\r ! \v#E@  AG\r - \v\v#E@ Aj$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f##( Aj6 \v#AF@##( Ak6 #( "( !  (\b! (\f! (! (! (!\v#AF@##( Ak6 #( ( !\v#E@ (!\v@#E@   0\r (\v ("k I!\v #AFr@#E@ ($!\v#E Er@      !A #AF\r ! \v#E@  \v\v#E@ (PA H!\v@@#E@ \r E"\r !@   j"Ak-  A\nG@ Ak"\r\f\v\v ($!\v#E AFr@      !A#AF\r !\v#E@  K\r  k! (!\f\v\v#E@  !A !\v\v#E@   \'   (j6  j!\v\v#E@ \v \v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6  6##( Aj6 A \v#AF@##( Ak6 #( "( !  (! (\b! (\f! (!\v#AF@##( Ak6 #( ( !\v#E@  !  l! \v#E Er@    2!A #AF\r !\v#E@   F@ A  \v  n\v \v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6##( Aj6 A \vç A G!@@@  AqE\r  E\r  Aÿq!@  -   F\r Ak"A G!  Aj" AqE\r \r \v\v E\r@  -   AÿqF\r  AI\r  AÿqA\bl!@A\b  (  s"k rAxqAxG\r  Aj!  Ak"AK\r \v\v E\r\v Aÿq!@   -  F@  \v  Aj!  Ak"\r \v\vA \vÖ#AF@##( A\fk6 #( "( !  (! (\b!\v#AF@##( Ak6 #( ( !\v#E@# Ak"$   6\f\v#E Er@AÈ9   LA #AF\r\v#E@ Aj$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b##( A\fj6 \vØ#AF@##( A\fk6 #( "( !  (! (\b!\v#AF@##( Ak6 #( ( !\v#E@# Ak"$   6\f\v#E Er@AÈ9   ADA #AF\r\v#E@ Aj$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b##( A\fj6 \v#AF@##( A\bk6 #( "( !  (!\v#AF@##( Ak6 #( ( !\v#E@  !  @! \v#E Er@ A  AÈ93!A #AF\r !\v#E@   G@\v@A:( A\nF\r AÜ9( " AØ9( F\r AÜ9  Aj6   A\n:  \v\v#E AFr@AÈ9A\n1A#AF\r\v\v!#(  6 ##( Aj6 #( "  6   6##( A\bj6 \v#AF@##( Ak6 #( "( !  (! (\b! (\f! (! (!\v#AF@##( Ak6 #( ( !\v#E@# Ak"$   6\f# A k"$  A\bjA Aü\v  B7T A\b6,   64   6 AÿÿÿÿA~  k" AÿÿÿÿK"68    j"6$  6 A\bj!\v#E Er@   LA #AF\r\v#E@  A~G@ ("  (F!   kA :  \v A j$  Aj$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6  6##( Aj6 \v A \v B \v    <" A   -   AÿqF\ví@@@ Aÿq"@  Aq@@  -  "E\r  AÿqF\r  Aj" Aq\r \v\vA\b  ( "k rAxqAxG\r A\bl!@A\b  s"k rAxqAxG\r  (!  Aj"!  A\b krAxqAxF\r \v\f\v  @  j\v  !\v@ " -  "E\r  Aj!  AÿqG\r \v\v  \vM -  !@  -  "E\r   G\r @ - !  - "E\r Aj!  Aj!   F\r \v\v  k\vØ@@   sAq@ -  !\f\v Aq@@   -  ":   E\r  Aj!  Aj"Aq\r \v\vA\b ( "k rAxqAxG\r @   6   Aj!  "Aj!A\b ("k rAxqAxF\r \v\v   :   AÿqE\r @   - ":   Aj!  Aj! \r \v\v\vÂ# A k"$ @@ ,  "@ - \r\v   <!\f\v A A ) -  "@@  AvAqj" ( A tr6  - ! Aj! \r \v\v  !  -  "E\r   !@  AvAqj(  vAq@ !\f\v - ! Aj"! \r \v\v A j$    k\vl@  "Aq@@ -  E\r Aj"Aq\r \v\v@ "Aj!A\b ( "k rAxqAxF\r \v@ "Aj! -  \r \v\v   k\v   A r    AÁ kAI\v~~  ½"B4§Aÿq"AÿG| E@   D        aA   D      ðC¢ B!  ( A@j\v6   \v  Aþk6  BÿÿÿÿÿÿÿBð?¿  \v\v©|D      ð?!@  A\bN@D      à!  AÿI@  Aÿk! \f\vD      ð!Aý    AýOAþk! \f\v  AxJ\r D      `!  A¸pK@  AÉj! \f\vD        !Aðh    AðhMAj! \v   Aÿj­B4¿¢\v«#AF@##( A$k6 #( "( !  (\b! (\f! (! (! (! (!\b ( !\n (!\v#AF@##( Ak6 #( ( !\t\v#E@# AÐk"$   6Ì A jA A(ü\v   (Ì6È AÐ j! A j! AÈj!\v#E \tEr@A      E!A #AF\r !\v  A N#"#AFr@#E@    ( "A_q6   (0E!\v#E@@@ @  AÐ 60  A 6  B 7  (,!\b   6,\f\v  (\r\vA  0\r\v AÐ j! A j!\n AÈj!\v#E \tAFr      \n E!A#AF\r  \v\v!  A q#! \b#AFr@#E@  ($!\v#E \tAFr@  A A   A#AF\r\v#E@  A 60   \b6,  A 6  (  B 7\v\v#E@    (  r6 \v\v#E@ AÐj$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6  6  6  \b6  \n6 ##( A$j6 \v¡~|#AF@##( Að k6 #( "\b( !  \b(\b! \b(\f! \b(! \b(! \b(! \b(! \b( !\t \b($!\n \b((!\v \b(,!\f \b(0!\r \b)4! \b(<! \b(@! \b(D! \b(H! \b(L! \b(P! \b(T! \b(X! \b(\\! \b(`! \b(d! \b+h! \b(!\v#AF@##( Ak6 #( ( !\v#E@# "A@j"\t$  \t 6< \tA)j! \tA\'j! \tA(j!\v@@@@@ A #!@@#E@ \rAÿÿÿÿs H"\r  \rj!\r \t(<"\f"-  !\v\v@@@ \v#AFr@@#E@ \vAÿq"\vE!\v@#E@@ @ !\f\v \vA%G"\r !\v@ \v- A%G@ \v!\f\v Aj! \v- ! \vAj"!\v A%F\r \v\v \t 6<  \fk" \rAÿÿÿÿs"\vJ"\r\n\v  #AFrA #E Er@   \f FA #AF\r\v#E@ \r\b Aj!A!@ , A0k"A\tK"\n\r  - A$G"\n\r  Aj!A! !\v \t 6<A !@ ,  "A k"AK@ !\f\v !A t"AÑqE"\n\r @ \t Aj"6<  r! , "A k"A O\r !A t"AÑq"\n\r \v\v@ A*F@@ , A0k"A\tK"\r  - A$G"\r   E@  AtjA\n6 A \f\v  Atj( \v! Aj!A\f\v \r Aj!  E@ \t 6<A !A !\f\v  ( "Aj6  ( !A \v! \t 6< A N\rA  k! AÀ r!\f\v \tA<jG"A H\r\v \t(<!\vA !A!\nA  -  A.G"\r  - A*F@@ , A0k"A\tK"\n\r  - A$G"\n\r  Aj!  E@ At jA\n6 A \f\v At j( \v\f\v \r Aj!A   E\r   ( "Aj6  ( \v!\n \t 6< \nA N\f\v \t Aj6< \tA<jG!\n \t(<!A\v!@ !A! ! ,  "Aû kAFI\r\f Aj! A:l jAÿ0j-  "AkAÿqA\bI"\r \v \t 6<@ AG@ E\r\r A N@  E@  Atj" 6 \f\r\v \t  Atj) "70\f\v  E\r\t \tA0j  H\f\v A N\r\fA !  E"\r\t\v  -  A q\r\f Aÿÿ{q"  AÀ q!A !A\t! ! -  "À"ASq  AqAF  "AØ k!\v@@@@#E@@@@@@@@@@@@@ !\t\n \v@ AÁ k"\v \v AÓ F"\r\v\f\v \t)0!A\t\f\vA !@@@@@@@ \b \v \t(0" \r6 \f\v \t(0" \r6 \f\v \t(0" \r¬"7 \f\v \t(0" \r; \f\v \t(0" \r:  \f\v \t(0" \r6 \f\v \t(0" \r¬"7 \f\vA\b \n \nA\bM!\n A\br!Aø !\v ! A q! \t)0"! B R@@ Ak"  §Aq- 5r:   B"B R\r \v\v !\f P"\r A\bqE"\r AvA\tj!A!\f\v ! \t)0"! B R@@ Ak" §AqA0r:   B"B R\r \v\v !\f A\bqE"\r \n  k"J! \n  !\n\f\v \t)0"B S@ \tB  }"70A!A\t\f\v Aq@A!A\t\f\vA\tA\t Aq"\v!  I!\f\v  \nA Hq\r Aÿÿ{q  !@ B R"\r  \n\r  !\fA !\n\f\v \n P  \fkj"J! \n  !\n\f\v \t- 0!\f\f\v \t(0"Aü" "\f"A Aÿÿÿÿ \n \nAÿÿÿÿO"4" k  " \fj! \nA N@ ! !\n\f\r\v ! !\n -  "\r\f\f\v \t)0"B R"\rA !\f\n\v \n@ \t(0!\v\f\vA !\v#E AFr@  A  A  JA#AF\r\v#E\r\v#E@ \tA 6\f \t >\b \t \tA\bj"60 \tA\bj!\vA!\n\v\v#E@A !@@ \v( "E"\f\r  \tAj W"A H\r \n k I"\f\r  \vAj!\v \n  j"K\r\v\vA=! A H"\r\r\v#E AFr@  A    JA#AF\r\v#E@ E"@A !\f\v \t(0!\vA !\v@#E@ \v( "\fE"\n\r \tAj \fW"\f j" K"\n\r \tAj!\n\v#E AFr@   \n \fFA#AF\r\v#E@ \vAj!\v  K"\f\r\v\v\v  AÀ s#!#E AFr@  A    JA#AF\r\v#E@    H"!\f\t\v\v#E@  \nA Hq"\f\r\n \t+0!A=!\v#E AFr@     \n    \v !\bA#AF\r \b!\v#E@ A N"\r\b\f\v\v\v#E@ - !\v Aj!\f\v\v\v#E@  \r\n E\rA!@  Atj( "\v@  Atj \v HA!\r Aj"A\nG\r\f\f\v\v A\nO@A!\r\f\v\v@  Atj( " \rA!\r Aj"A\nG\r \v\f\n\v\v#E@A!\f\v\v#E@ \t : \'A!\n !\f !\v\v#E@  \fk" \nH! \n  "\n AÿÿÿÿsJ\rA=!  \n j"J! \v   "I"\v\r\v#E AFr@  A    JA#AF\r\b\v#E AFr@    FA#AF\r\b\v \v As#!\v#E A\bFr@  A0   \vJA\b#AF\r\b\v#E A\tFr@  A0 \n A JA\t#AF\r\b\v#E A\nFr@   \f FA\n#AF\r\b\v  AÀ s#!#E A\vFr@  A    JA\v#AF\r\b\v#E\r\v\v\v#E@A !\r\f\v\v A=#!\v#E@AôÛ  6 \v\v \rA#!\r\v#E@ \tA@k$  \r\v \v!\b#(  \b6 ##( Aj6 #( "\b  6  \b 6 \b 6\b \b 6\f \b 6 \b 6 \b 6 \b 6 \b \t6  \b \n6$ \b \v6( \b \f6, \b \r60 \b 74 \b 6< \b 6@ \b 6D \b 6H \b 6L \b 6P \b 6T \b 6X \b 6\\ \b 6` \b 6d \b 9h##( Að j6 A \vÍ#AF@##( A\fk6 #( "( !  (! (\b!\v#AF@##( Ak6 #( ( !\v#   -  A qE\v#AFrA #E Er@    2A #AF\r\v\v!#(  6 ##( Aj6 #( "  6   6  6\b##( A\fj6 \vs  ( ",  A0k"A\tK@A \v@A! AÌ³æ M@A  A\nl"j  AÿÿÿÿsK!\v   Aj"6  , ! ! ! A0k"A\nI\r \v \v® @@@@@@@@@@@@@@@@@@@ A\tk \b\t\n\v\f\r\v  ( "Aj6    ( 6 \v  ( "Aj6    4 7 \v  ( "Aj6    5 7 \v  ( "Aj6    4 7 \v  ( "Aj6    5 7 \v  ( AjAxq"A\bj6    ) 7 \v  ( "Aj6    2 7 \v  ( "Aj6    3 7 \v  ( "Aj6    0  7 \v  ( "Aj6    1  7 \v  ( AjAxq"A\bj6    ) 7 \v  ( "Aj6    5 7 \v  ( AjAxq"A\bj6    ) 7 \v  ( AjAxq"A\bj6    ) 7 \v  ( "Aj6    4 7 \v  ( "Aj6    5 7 \v  ( AjAxq"A\bj6    + 9 \v \v\v~  BZ@@ Ak"  "  B\n" B\n~}§A0r:   BÿÿÿÿV\r \v\v  §!  B\nZ@@ Ak" " A\nn"A\nlkA0r:   Aã K\r \v\v @ Ak" A0r:  \v \vÎ#AF@##( A\fk6 #( "( !  (! (\b!\v#AF@##( Ak6 #( ( !\v#E@# Ak"$   L!\v@#E@ \r AÀq\r  k"AI!   A ) E!\v #AFr@@#E Er@   AFA #AF\r\v#E@ Ak"AÿK\r\v\v\v#E AFr@    FA#AF\r\v\v#E@ Aj$ \v\v!#(  6 ##( Aj6 #( "  6   6  6\b##( A\fj6 \v"|~#AF@##( Aà k6 #( "\b( !  \b(\f! \b(! \b(! \b(! \b(! \b( ! \b($!\t \b((!\n \b(,!\v \b(0!\f \b(4!\r \b(8! \b(<! \b(@! \b(D! \b(H! \b(L! \b(P! \b(T! \b(X! \b(\\! \b+!\v#AF@##( Ak6 #( ( !\v#E@# A°k"\r$  \rA 6¬@ ½"B S@ "½!A!A§\t!\f\v Aq@A!Aª\t!\f\vA­\tA¨\t Aq"! E!\v Bøÿ Bøÿ Q!\v@ #AFr@#E@ Aj! Aÿÿ{q!\v#E Er@  A    JA #AF\r\v#E AFr@    FA#AF\r\v#E@Aà\fAÿ A q""\nAÉ\rA "  b!\v#E AFr@   AFA#AF\r\v  AÀ s#!#E AFr@  A    JA#AF\r\v#E@    J!\v\f\v\v#E@ \rAj!  \rA¬jB"  "D        b!\v@#E@@ @ \r \r(¬"Ak6¬ A r"\bAá G"\r\f\v A r"\bAá F"\r \r(¬!A  A H\f\v \r Ak"6¬ D      °A¢!A  A H\v!\f \rAèA  A Nj"!@  ü"6  Aj!  ¸¡D    eÍÍA¢"D        b\r \v@ A L@ !\t !\n !\f\v !\n !\t@A \t \tAO!\t@ \n Ak"K\r  \t­!B !@  5  |"BëÜ"BëÜ~!   }>  \n Ak"M\r \v BëÜT\r  \nAk"\n > \v@ \n "I@ Ak"( E\r\v\v \r \r(¬ \tk"\t6¬ ! \tA J\r \v\v \tA H@ \fAjA\tnAj! \bAæ F!@A  \tk"A\tO!A\t  !\v@  \nM@A A \n( !\f\vAëÜ \vv!A \vtAs!A !\t \n!@  ( " \vv \tj6    ql!\t Aj" I\r \vA A \n( ! \tE\r   \t6  Aj!\v \r \v \r(¬j"\t6¬   \nj"\n " Atj    kAuH! \tA H\r \v\vA !\t@  \nM\r   \nkAuA\tl!\tA\n! \n( "A\nI\r @ \tAj!\t A\nl" M\r \v\v \f \tA  \bAæ Gk \bAç F \fA Gqk"  kAuA\tlA\tkH@ \rA`Aìc A Hj AÈ j"A\tm"Atj!\vA\n!  A\tlk"AL@@ A\nl! Aj"A\bG\r \v\v \v( " n" l!@  k"E \vAj" Fq\r @ AqE@D      @C! AëÜG\r \n \vO\r \vAk-  AqE\r\vD     @C!\vD      à?D      ð?D      ø?  FD      ø? Av" F  I!@ \r  -  A-G\r  ! !\v \v  k"6     a\r  \v  j"6  AëÜO@@ \vA 6  \vAk"\v \nI@ \nAk"\nA 6 \v \v \v( Aj"6  AÿëÜK\r \v\v  \nkAuA\tl!\tA\n! \n( "A\nI\r @ \tAj!\t A\nl" M\r \v\v \vAj" I!   !\v@ !  \nM"E"@ Ak"( E"\r\v\v@ \bAç G@ A\bq!\f\v \t \fA \f"H! \tAsA \tA{J q"\v j!\fAA~ \v j! A\bq"\r Aw!@ \r  Ak( "\vE\r A\n!A ! \vA\np\r @ ! Aj! \v A\nl"pE\r \v As!\v  kAuA\tl! A_qAÆ F"@A !  jA\tk"A J! \f A  "H! \f  !\f\f\vA !   \tjjA\tk"A J! \f A  "H! \f  !\f\vA!\v \fAýÿÿÿAþÿÿÿ \f r"J\r \f A GjAj!@ A_q"AÆ F@ \t AÿÿÿÿsJ\r \tA  \tA J!\f\v  \t \tAu"s k­ I"kAL"@@ Ak"A0:    kAH"\r \v\v Ak" :   AkA-A+ \tA H:    k" AÿÿÿÿsJ\r\v  j" AÿÿÿÿsJ"\r  j!\v#E AFr@  A    JA#AF\r\v#E AFr@    FA#AF\r\v  As#!#E AFr@  A0   JA#AF\r\v@@@  AÆ F#"#AFr@#E@ \rAjA\tr!\t  \n \n K"!\n\v@#E@ \n5  \tI!@  \nG@ \rAj O\r@ Ak"A0:   \rAj I\r \v\f\v  \tG\r  Ak"A0:  \v \t k!\v#E AFr@    FA#AF\r\b\v#E@  \nAj"\nO"\r\v\v #AFr@#E A\bFr@  AAFA\b#AF\r\b\v\v#E@  \nM"\r \fA L"\r\v@#E@ \n5  \tI" \rAjK@@ Ak"A0:    \rAjK\r \v\vA\t \f \fA\tN!\v#E A\tFr@    FA\t#AF\r\b\v#E@ \fA\tk! \nAj"\n O"\r \fA\tJ! !\f \r\v\v#E\r\v  \fA H#!@#E@ \r  \nAj"  \nK!\v \rAj"A\tr!\t \n!\v@#E@ \t 5  \tI"F@ Ak"A0:  \v  \nG!\v@#A E@  \rAjM"\r@ Ak"A0:    \rAjK"\r \v\f\v#E A\nFr@   AFA\n#AF\r\t\v#E@ Aj! \f rE"\r\v#E A\vFr@  AAFA\v#AF\r\t\v\v#E@ \f \t k"J!  \f !\v#E A\fFr@    FA\f#AF\r\b\v#E@ \f k!\f \v Aj"M"\r \fA N"\r\v\v\v  \fAj#!#E A\rFr@  A0 AA JA\r#AF\r\v   k#!#E AFr@    FA#AF\r\v#E\r\v  \f#!\v  A\tj#!#E AFr@  A0 A\tA JA#AF\r\v\v  AÀ s#!#E AFr@  A    JA#AF\r\v#E@    J!\v\f\v\v#E@  AtAuA\tqj!@ A\fK\r A4 AtkC! -  A-F@   ¡ !\f\v    ¡!\v  \r(¬"Au" s k­ I"F@ Ak"A0:   \r(¬!\v Ar! A q!\n Ak" Aj:   AkA-A+ A H:   A\bqE A Lq!\t \rAj!@ " \n ü"A5j-  r:    ·¡D      0@¢!@ Aj" \rAjkAG\r  \t D        aq\r  A.:  Aj!\v D        b\r \vA!\vAûÿÿÿ   k"\njk H\r  \rAjk"Ak H! Aj    !\t \t \n j"j!\v#E AFr@  A    JA#AF\r\v#E AFr@    FA#AF\r\v  As#!#E AFr@  A0   JA#AF\r\v  \rAj#!#E AFr@    FA#AF\r\v  \t k#!#E AFr@  A0 A A JA#AF\r\v#E AFr@    \nFA#AF\r\v  AÀ s#!#E AFr@  A    JA#AF\r\v \v    J#!\v\v#E@ \rA°j$  \v\v \v!\b#(  \b6 ##( Aj6 #( "\b  6  \b 9 \b 6\f \b 6 \b 6 \b 6 \b 6 \b 6  \b \t6$ \b \n6( \b \v6, \b \f60 \b \r64 \b 68 \b 6< \b 6@ \b 6D \b 6H \b 6L \b 6P \b 6T \b 6X \b 6\\##( Aà j6 A \v³#AF@##( A\fk6 #( "( !  (! (\b!\v#E#AF##( Ak6 #( (  \vEr@    A DA #AF\r\v\v!#(  6 ##( Aj6 #( "  6   6  6\b##( A\fj6 \v¦  (T"( ! ("  (  ("k"  I"@   \'  (  j"6   ( k"6\v    K"@   \'  (  j"6   ( k6\v A :      (,"6   6 \vG   7p    (,  ("k¬7x  (\b!@ P\r    k¬Y\r   §j!\v   6h\v²~#AF@##( Ak6 #( "( !  (! )\f! (\b!\v#AF@##( Ak6 #( ( !\v@#   )p"B R  )x  ("  (,"k¬|" YqE\v#AFr@#E Er@  #!A #AF\r !\v#  A N\r  (!  (,\v!\v#E@  B7p   6h     k¬|7xA\v\v#E@ B|!  (!  (\b!@  )p"P\r   }"  k¬Y\r   §j!\v   6h     (," k¬|7x  O@ Ak :  \v \v \v!#(  6 ##( Aj6 #( "  6   6  6\b  7\f##( Aj6 A \v+    Bÿÿÿÿÿÿÿÿÿ  B7\b   7 \v¿# AÐ k"$ @ AN@ A j  B Bÿÿ g )(! ) ! AÿÿI@ Aÿÿ k!\f\v Aj  B Bÿÿ gAýÿ  AýÿOAþÿk! )! )!\f\v AJ\r  A@k  B B9g )H! )@! Aô~K@ Aÿ j!\f\v A0j  B B9gAè}  Aè}MAþj! )8! )0!\v   B  Aÿÿ j­B0g   )\b7\b   ) 7  AÐ j$ \v¼~# Ak"$ ~@@  B B `E\r  Bÿÿÿÿÿÿ?!\n B0§Aÿÿq"AÿÿG@A \rAA  \nP\f\v  \nP\v\vE\r  B0§"\bAÿÿq"AÿÿG\r\v Aj    g  )" )"  b ) ! )\b\f\v  Bÿÿÿÿÿÿÿÿÿ "\n  Bÿÿÿÿÿÿÿÿÿ "\t`A L@ Að j  B B g  \n  \t`!  )p !  )x \f\v B0§Aÿÿq! ~  Aà j  \nB BÀ»À g )h"\nB0§Aø k! )`\v! E@ AÐ j  \tB BÀ»À g )X"\tB0§Aø k! )P!\v \tBÿÿÿÿÿÿ?BÀ !\v \nBÿÿÿÿÿÿ?BÀ !\n  J@@~ \n \v}  V­}"\tB Y@ \t  }"P@ A j  B B g ) ! )(\f\v \tB B?\f\v \nB B?\v!\n B! Ak" J\r \v !\v@ \n \v}  V­}"\tB S@ \n!\t\f\v \t  }"B R\r  A0j  B B g )0! )8\f\v \tBÿÿÿÿÿÿ?X@@ B?! Ak! B!  \tB"\tBÀ T\r \v\v \bAq! A L@ A@k  \tBÿÿÿÿÿÿ? Aø j r­B0B BÀÃ?g )@! )H\f\v \tBÿÿÿÿÿÿ?  r­B0\v!   7    7\b Aj$ \v\b~#AF@##( A k6 #( "( !  (\b! )\f!\b (! (! (! (!\v#AF@##( Ak6 #( ( !\v#E@  ("  (hG!\v#A E@   Aj6 -  \f\v#E Er  O!A #AF\r  \v\v!  A+k#!@@#E@@   \v A-F!  ("  (hG!\v#A E@   Aj"6 -  \f\v#E AFr  O!A#AF\r  \v\v"A:k#E\r\v#  "A:k\v\v" AvO#"#AFr@  A0kA\nO#!@#E@ \rA !\v@#E@ A\nl jA0k"AÌ³æ H!  ("  (hG!\v#A E@   Aj"6 -  \f\v#E AFr  O!A#AF\r  \v\v!#E@ A0k"A\tM q"\r\v\v#E@ ¬!\b A\nO"\r\v@#E@ ­ \bB\n~|!\b  ("  (hG!\v#A E@   Aj"6 -  \f\v#E AFr  O!A#AF\r  \v\v!#E@ A0k"A\tM \bB0}"\bB®×ÇÂë£Sq\r\v\v#E@ A\nO"\r\v@#E@  ("  (hG!\v#A E@   Aj"6 -  \f\v#E AFr  O!A#AF\r  \v\v!#E@ A0kA\nI"\r\v\v\v#E@  )pB Y@    (Ak6\vB  \b} \b !\b\f\v\v#E@B!\b  )pB S\r    (Ak6B\v\v#E@ \b\v \v!#(  6 ##( Aj6 #( "  6   6  6\b  \b7\f  6  6  6##( A j6 B \vC @  E\r @@@@ Aj \v   <  \v   = \v   > \v   7 \v\vR   (T" A  Aj"4" k  "   I"\'    j"6T   6\b    j6 \v   E@A \vAôÛ   6 A\v¡   E@A \v@   Aÿ M\r@AÜ:( ( E@ AqA¿F\rAôÛ A6 \f\v AÿM@   A?qAr:    AvAÀr:  A\f\v A@qAÀG A°OqE@   A?qAr:    A\fvAàr:     AvA?qAr: A\f\v AkAÿÿ?M@   A?qAr:    AvAðr:     AvA?qAr:    A\fvA?qAr: A\f\vAôÛ A6 \vAA\v\f\v   :  A\v\vÛ(\v# Ak"\n$ @@@@@@@@@@@@  AôM@Aìå ( "A  A\vjAøq  A\vI"Av"v" Aq@@  AsAq j"At"Aæ j"  (f"(\b"F@Aìå  A~ wq6 \f\v   6\f   6\b\v A\bj!   Ar6  j" (Ar6\f\r\v Aôå ( "\bM\r  @@   tA t" A   krqh"At"Aæ j" (f" (\b"F@Aìå  A~ wq"6 \f\v  6\f  6\b\v   Ar6   j"  k"Ar6   j 6  \b@ \bAxqAæ j!Aæ ( ! A \bAvt"qE@Aìå   r6  \f\v (\b\v!  6\b  6\f  6\f  6\b\v  A\bj! Aæ  6 Aôå  6 \f\r\vAðå ( "\vE\r \vhAt(h"(Axq k! !@@ (" E@ (" E\r\v  (Axq k"   K"!    !  !\f\v\v (!\t  (\f" G@ (\b"  6\f   6\b\f\f\v (" Aj ("E\r Aj\v!@ ! " Aj!  ("\r   Aj!  ("\r \v A 6 \f\v\vA!  A¿K\r   A\vj"Axq!Aðå ( "\tE\r A!\b  AôÿÿM@ A& A\bvg" kvAq  AtkA>j!\b\vA  k!@@@ \bAt(h"E@A ! \f\vA !  A \bAvkA  \bAGt!@@ (Axq k" O\r  ! "\r A ! ! \f\v   ("   AvAqj("F   !  At! "\r \v\v   rE@A !A \bt" A   kr \tq" E\r  hAt(h! \v  E\r\v@  (Axq k" I!   !    !  ("   (\v" \r \v\v E\r  Aôå (  kO\r  (!  (\f" G@ (\b"  6\f   6\b\f\n\v (" Aj ("E\r Aj\v!@ ! " Aj!  ("\r   Aj!  ("\r \v A 6 \f\t\v Aôå ( " M@Aæ ( !@   k"AO@  j" Ar6   j 6   Ar6\f\v   Ar6   j"   (Ar6A !A !\vAôå  6 Aæ  6  A\bj! \f\v\v Aøå ( "I@Aøå   k"6 Aæ Aæ ( "  j"6   Ar6   Ar6  A\bj! \f\v\vA !  A/j"\bAÄé ( @AÌé ( \f\vAÐé B7 AÈé B 7 AÄé  \nA\fjApqAØªÕªs6 AØé A 6 A¨é A 6 A \v"j"A  k"q" M\r\nA¤é ( "@Aé ( " j"\t M\r\v  \tI\r\v\vA¨é -  Aq\r@@Aæ ( "@A¬é ! @  ( " M@    (jI\r\v  (\b" \r \v\vA ]"AF\r !AÈé ( " Ak" q@  k  jA   kqj!\v  O\rA¤é ( " @Aé ( " j" M\r   I\r\v ]"  G\r\f\v  k q"]"  (   (jF\r ! \v@  AF\r   A0jO\r AÌé ( " \b kjA  kq"]AF\r  j!  !\f\v  !  AG\r\f\vA ! \f\b\vA ! \f\v AG\r\vA¨é A¨é ( Ar6 \v ]!A ]!  AF\r  AF\r   M\r   k" A(jM\r\vAé Aé (  j" 6 A é (   I@A é   6 \v@@@Aæ ( "@A¬é ! @   ( "  ("jF\r  (\b" \r \v\f\vAüå ( " A    ME@Aüå  6 \vA ! A°é  6 A¬é  6 Aæ A6 Aæ AÄé ( 6 A¸é A 6 @  At" Aæ j"6f  6 f  Aj" A G\r \vAøå  A(k" A  kAq"k"6 Aæ   j"6   Ar6   jA(6Aæ AÔé ( 6 \f\v  O\r   I\r   (\fA\bq\r     j6Aæ  A  kAq" j"6 Aøå Aøå (  j"  k" 6    Ar6  jA(6Aæ AÔé ( 6 \f\vAüå (  K@Aüå  6 \v  j!A¬é ! @@   ( "G@  (\b" \r\f\v\v  - \fA\bqE\r\vA¬é ! @@  ( " M@    (j"I\r\v  (\b! \f\v\vAøå  A(k" A  kAq"k"6 Aæ   j"6   Ar6   jA(6Aæ AÔé ( 6   A\' kAqjA/k"    AjI"A6 A´é ) 7 A¬é ) 7\bA°é  6 A´é  A\bj6 A¬é  6 A¸é A 6  Aj! @  A6  A\bj!  Aj!   I\r \v  F\r   (A~q6   k"Ar6  6  AÿM@ AøqAæ j! Aìå ( "A Avt"qE@Aìå   r6   \f\v  (\b\v!   6\b  6\fA\f!A\b\f\vA!  AÿÿÿM@ A& A\bvg" kvAq  AtrA>s! \v   6 B 7  AtAè j!@@Aðå ( "A  t"qE@Aðå   r6   6   6\f\v A  AvkA   AGt!  ( !@ "(Axq F\r  Av!  At!   Aqj"("\r \v  6  6\vA\b! ! ! A\f\f\v (\b"  6\f  6\b   6\bA ! A!A\f\v j 6   j  6 \vAøå ( "  M\r Aøå    k"6 Aæ Aæ ( "  j"6   Ar6   Ar6  A\bj! \f\vAôÛ A06 A ! \f\v   6     ( j6 A  kAqj"\t Ar6 A  kAqj"  \tj"k!@Aæ (  F@Aæ  6 Aøå Aøå (  j"6   Ar6\f\vAæ (  F@Aæ  6 Aôå Aôå (  j"6   Ar6  j 6 \f\v ("AqAF@ Axq!\b (\f!@ AÿM@ (\b"  F@Aìå Aìå ( A~ Avwq6 \f\v   6\f   6\b\f\v (!@  G@ (\b" 6\f  6\b\f\v@ (" Aj ("E\r Aj\v! @  ! "Aj!  ("\r  Aj!  ("\r \v A 6 \f\vA !\v E\r @ (" At"(h F@ Aè j 6  \rAðå Aðå ( A~  wq6 \f\v@  (F@  6\f\v  6\v E\r\v  6 ("@  6  6\v ("E\r   6  6\v  \bj"(!  \bj!\v  A~q6  Ar6  j 6  AÿM@ AøqAæ j!Aìå ( "A Avt"qE@Aìå   r6  \f\v (\b\v!  6\b  6\f  6\f  6\b\f\vA! AÿÿÿM@ A& A\bvg"kvAq AtrA>s!\v  6 B 7 AtAè j!@@Aðå ( " A t"qE@Aðå    r6   6   6\f\v A AvkA  AGt! ( ! @  "(Axq F\r Av!  At!   Aqj"(" \r \v  6  6\v  6\f  6\b\f\v (\b" 6\f  6\b A 6  6\f  6\b\v \tA\bj! \f\v@ E\r @ ("At"(h F@ Aè j  6   \rAðå  \tA~ wq"\t6 \f\v@  (F@   6\f\v   6\v  E\r\v   6 ("@   6   6\v ("E\r    6   6\v@ AM@   j" Ar6   j"   (Ar6\f\v  Ar6  j" Ar6  j 6  AÿM@ AøqAæ j! Aìå ( "A Avt"qE@Aìå   r6   \f\v  (\b\v!   6\b  6\f   6\f  6\b\f\vA!  AÿÿÿM@ A& A\bvg" kvAq  AtrA>s! \v   6 B 7  AtAè j!@@ \tA  t"qE@Aðå   \tr6   6   6\f\v A  AvkA   AGt!  ( !@ "(Axq F\r  Av!  At!   Aqj"("\r \v  6  6\v  6\f  6\b\f\v (\b"  6\f  6\b A 6  6\f   6\b\v A\bj! \f\v@ \tE\r @ ("At"(h F@ Aè j  6   \rAðå  \vA~ wq6 \f\v@  \t(F@ \t  6\f\v \t  6\v  E\r\v   \t6 ("@   6   6\v ("E\r    6   6\v@ AM@   j" Ar6   j"   (Ar6\f\v  Ar6  j" Ar6  j 6  \b@ \bAxqAæ j!Aæ ( ! A \bAvt" qE@Aìå   r6  \f\v (\b\v!   6\b   6\f   6\f   6\b\vAæ  6 Aôå  6 \v A\bj! \v \nAj$   \v\f\b@  E\r   A\bk"  Ak( "Axq" j!@ Aq\r  AqE\r  ( "k"Aüå ( I\r   j! @@@Aæ (  G@ (\f! AÿM@  (\b"G\rAìå Aìå ( A~ Avwq6 \f\v (!  G@ (\b" 6\f  6\b\f\v (" Aj ("E\r Aj\v!@ !\b "Aj! ("\r  Aj! ("\r \v \bA 6 \f\v ("AqAG\rAôå   6   A~q6   Ar6   6 \v  6\f  6\b\f\vA !\v E\r @ ("At"(h F@ Aè j 6  \rAðå Aðå ( A~ wq6 \f\v@  (F@  6\f\v  6\v E\r\v  6 ("@  6  6\v ("E\r   6  6\v  O\r  ("AqE\r @@@@ AqE@Aæ (  F@Aæ  6 Aøå Aøå (   j" 6    Ar6 Aæ ( G\rAôå A 6 Aæ A 6 \vAæ ( " F@Aæ  6 Aôå Aôå (   j" 6    Ar6   j  6 \v Axq  j!  (\f! AÿM@ (\b" F@Aìå Aìå ( A~ Avwq6 \f\v  6\f  6\b\f\v (!  G@ (\b" 6\f  6\b\f\v (" Aj ("E\r Aj\v!@ !\b "Aj! ("\r  Aj! ("\r \v \bA 6 \f\v  A~q6   Ar6   j  6 \f\vA !\v E\r @ ("At"(h F@ Aè j 6  \rAðå Aðå ( A~ wq6 \f\v@  (F@  6\f\v  6\v E\r\v  6 ("@  6  6\v ("E\r   6  6\v   Ar6   j  6   G\r Aôå   6 \v  AÿM@  AøqAæ j!Aìå ( "A  Avt" qE@Aìå    r6  \f\v (\b\v!   6\b   6\f  6\f   6\b\vA!  AÿÿÿM@  A&  A\bvg"kvAq AtrA>s!\v  6 B 7 AtAè j!@Aðå ( "A t"qE@Aðå   r6   6 A!A\b\f\v  A AvkA  AGt! ( !@ "(Axq  F\r Av! At!  Aqj"("\r \v  6A! !A\b\v!  ! \f\v (\b" 6\f  6\bA! A\b!A \v!  j 6   6\f   j 6 Aæ Aæ ( Ak"A 6 \v\v*@Að X" E\r   Ak-  AqE\r   A Að )\v  \v\b\v  E@ X\v A@O@AôÛ A06 A \vA A\vjAxq A\vI!  A\bk"("Axq!@ AqE@ AI\r Aj M@ !  kAÌé ( AtM\r\vA \f\v  j!@  O@  k"AI\r   AqrAr6  j" Ar6  (Ar6  \\\f\vAæ (  F@Aøå (  j" M\r   AqrAr6  j"  k"Ar6Aøå  6 Aæ  6 \f\vAæ (  F@Aôå (  j" I\r@  k"AO@   AqrAr6  j" Ar6  j" 6   (A~q6\f\v  Aq rAr6  j" (Ar6A !A !\vAæ  6 Aôå  6 \f\v ("\bAq\r \bAxq j"\n I\r \n k!\v (\f!@ \bAÿM@ (\b" F@Aìå Aìå ( A~ \bAvwq6 \f\v  6\f  6\b\f\v (!\t@  G@ (\b" 6\f  6\b\f\v@ (" Aj ("E\r Aj\v!\b@ \b!\f "Aj!\b ("\r  Aj!\b ("\r \v \fA 6 \f\vA !\v \tE\r @ ("\bAt"(h F@ Aè j 6  \rAðå Aðå ( A~ \bwq6 \f\v@  \t(F@ \t 6\f\v \t 6\v E\r\v  \t6 ("@  6  6\v ("E\r   6  6\v \vAM@  Aq \nrAr6  \nj" (Ar6\f\v   AqrAr6  j" \vAr6  \nj" (Ar6  \v\\\v !\v \v"@ A\bj\v X"E@A \v   A|Ax  Ak( "Aq Axqj"   K\'  Y \v«\v   j!@@  ("Aq\r  AqE\r  ( " j!@@@   k" Aæ ( G@  (\f! AÿM@   (\b"G\rAìå Aìå ( A~ Avwq6 \f\v  (!   G@  (\b" 6\f  6\b\f\v  ("  Aj  ("E\r  Aj\v!@ !\b "Aj! ("\r  Aj! ("\r \v \bA 6 \f\v ("AqAG\rAôå  6   A~q6   Ar6  6 \v  6\f  6\b\f\vA !\v E\r @  ("At"(h  F@ Aè j 6  \rAðå Aðå ( A~ wq6 \f\v@   (F@  6\f\v  6\v E\r\v  6  ("@  6  6\v  ("E\r   6  6\v@@@@ ("AqE@Aæ (  F@Aæ   6 Aøå Aøå (  j"6    Ar6  Aæ ( G\rAôå A 6 Aæ A 6 \vAæ ( " F@Aæ   6 Aôå Aôå (  j"6    Ar6   j 6 \v Axq j! (\f! AÿM@ (\b" F@Aìå Aìå ( A~ Avwq6 \f\v  6\f  6\b\f\v (!  G@ (\b" 6\f  6\b\f\v (" Aj ("E\r Aj\v!@ !\b "Aj! ("\r  Aj! ("\r \v \bA 6 \f\v  A~q6   Ar6   j 6 \f\vA !\v E\r @ ("At"(h F@ Aè j 6  \rAðå Aðå ( A~ wq6 \f\v@  (F@  6\f\v  6\v E\r\v  6 ("@  6  6\v ("E\r   6  6\v   Ar6   j 6    G\r Aôå  6 \v AÿM@ AøqAæ j!Aìå ( "A Avt"qE@Aìå   r6  \f\v (\b\v!   6\b   6\f   6\f   6\b\vA! AÿÿÿM@ A& A\bvg"kvAq AtrA>s!\v   6  B 7 AtAè j!@@Aðå ( "A t"qE@Aðå   r6    6    6\f\v A AvkA  AGt! ( !@ "(Axq F\r Av! At!  Aqj"("\r \v   6   6\v    6\f    6\b\v (\b"  6\f   6\b  A 6   6\f   6\b\v\vU~@  ­B|BøÿÿÿAà:( " ­|"BÿÿÿÿX@ §"? AtM\r \n\r\vAôÛ A06 A\vAà: 6   \vÛ\t~# Að k"\n$  Bÿÿÿÿÿÿÿÿÿ !@@ P"\t Bÿÿÿÿÿÿÿÿÿ "BÀÿÿ }BÀT PE@ B R BÀÿÿ }"\bBÀV \bBÀQ\r\v \t BÀÿÿ T BÀÿÿ QE@ B ! !\f\v P BÀÿÿ T BÀÿÿ QE@ B !\f\v  BÀÿÿ P@Bàÿÿ      BP"\t!B   \t!\f\v  BÀÿÿ P\r  P@  B R\r  !  !\f\v  B R\r  ! !\f\v    T  T  Q"\v!   \v"\bBÿÿÿÿÿÿ?!   \v"B0§Aÿÿq!\f \bB0§Aÿÿq"\tE@ \nAà j     P"\tyBÀ B  \t|§"\tAk_A \tk!\t \n)`! \n)h!\v   \v! Bÿÿÿÿÿÿ?! \f~  \nAÐ j     P"\vyBÀ B  \v|§"\vAk_A \vk!\f \n)P! \n)X\vB B=B! B B=! B!  !@ \t \fF\r  \t \fk"\vAÿ K@B !B!\f\v \nA@k  A \vk_ \nA0j   \vf \n)0 \n)@ \n)HB R­! \n)8!\v B! B!@ B S@B !B !    P\r  }!  }  V­}"BÿÿÿÿÿÿÿV\r \nA j     P"\vyBÀ B  \v§A\fk"\v_ \t \vk!\t \n)(! \n) !\f\v  |" T­  ||"B\bP\r  B B? B! \tAj!\t B!\v \bB! \tAÿÿN@ BÀÿÿ !B !\f\vA !\v@ \tA J@ \t!\v\f\v \nAj   \tAÿ j_ \n  A \tkf \n)  \n) \n)B R­! \n)\b!\v B= B! BBÿÿÿÿÿÿ? \v­B0 !@@ §Aq"\tAG@   \tAK­|" T­|! !\f\v   B|" T­|! !\f\v \tE\r\v\v   7    7\b \nAð j$ \vP~@ AÀ q@  A@j­!B !\f\v E\r   ­" AÀ  k­!  !\v   7    7\b\vÛ~A!@  B R Bÿÿÿÿÿÿÿÿÿ "BÀÿÿ V BÀÿÿ Q\r  B R Bÿÿÿÿÿÿÿÿÿ "BÀÿÿ V BÀÿÿ Q\r      P@A \v  B Y@   T  S  Q@A\v     B R\v   V  U  Q@A\v     B R!\v \vÀ~A!@  B R Bÿÿÿÿÿÿÿÿÿ "BÀÿÿ V BÀÿÿ Q\r  Bÿÿÿÿÿÿÿÿÿ "BÀÿÿ V BÀÿÿ Rq\r     P@A \v  B Y@  R  Sq\r    B R\v  B R  U  Q\r     B R!\v \v~# AÐk"$  Bÿÿÿÿÿÿ?!\v Bÿÿÿÿÿÿ?!\n  B!\f B0§Aÿÿq!@@ B0§Aÿÿq"\bAÿÿkA~O@ AÿÿkA~K\r\v P Bÿÿÿÿÿÿÿÿÿ "\rBÀÿÿ T \rBÀÿÿ QE@ B !\f\f\v P Bÿÿÿÿÿÿÿÿÿ "BÀÿÿ T BÀÿÿ QE@ B !\f !\f\v  \rBÀÿÿ P@  BÀÿÿ P@B !Bàÿÿ !\f\f\v \fBÀÿÿ !\fB !\f\v  BÀÿÿ P@B !\f\v  \rP@Bàÿÿ  \f  P!\fB !\f\v  P@ \fBÀÿÿ !\fB !\f\v \rBÿÿÿÿÿÿ?X@ AÀj  \n  \n \nP"yBÀ B  |§"Ak_A k! )È!\n )À!\v Bÿÿÿÿÿÿ?V\r  A°j  \v  \v \vP"\tyBÀ B  \t|§"\tAk_  \tjAk! )¸!\v )°!\v A j \vBÀ "B B1"B B°æ¼õ  }"B h AjB  )¨}B  B h Aj )B )B?"B  B h AðjB  )}B  B h Aàj )øB )ðB?"B  B h AÐjB  )è}B  B h AÀj )ØB )ÐB?"B  B h A°jB  )È}B  B h A j B  )¸B )°B?B}"B h Aj BB  B h Að j B B  )¨ ) "\v )|" \vT­| BV­|}B h AjB }B  B h  \b kj"\bAÿÿ j!~ )p"B" )"B )B?|"\rBçì }"B " \nBÀ "B"B "~" B"B "\v \r V­ \r T­ )xB B? B?|||B}"B "\r~|" T­  Bÿÿÿÿ" B?" \nBBÿÿÿÿ"\n~|" T­|  \r~|  ~" \n \r~|" T­B  B |  B |" T­|  Bÿÿÿÿ" \n~"  \v~|" T­   Bþÿÿÿ"~|" T­||" T­|   ~" \r ~|"  \n~|"\n \v ~|"\rB  \n \rV­  T­  \nV­||B |" T­|    ~"\n \v ~|"B   \nT­B |"\n T­ \n \rB |"\v \nT­||"\n T­| \n \v B "  ~| T­B"V  \vRq­|" \nT­|"Bÿÿÿÿÿÿÿ X@  ! AÐ j  BÀ T"­"\v"\n  \v B A?s­"  h \bAþÿ j  Ak! B1 )X} )P"B R­}!\vB  }\f\v Aà j B? B"\n B"  h B0 )h} )`"B R­}!\v !B  }\v! AÿÿN@ \fBÀÿÿ !\fB !\f\v~ A J@ \vB B?! Bÿÿÿÿÿÿ? ­B0!\v B\f\v AL@B !\f\v A@k \n A kf A0j   Að j_ A j   )@"\n )H"\vh )8 )(B ) "B?} )0" B"T­}!  }\v! Aj  BB h   BB h \v \n \nB" |" V   T­|" V  Q­|" \nT­|"  BÀÿÿ T  )V  )"V  Qq­|" T­|"  BÀÿÿ T  ) V  )\b"V  Qq­|" T­| \f!\f\v   7    \f7\b AÐj$ \vÏ~# Ak"$  ½"Bÿÿÿÿÿÿÿ!  ~ B4Bÿ"B R@ BÿR@ B! Bø |! B<\f\v B!Bÿÿ! B<\f\v P@B !B \f\v  B  y§"A1j_ )\bBÀ !Aø  k­! ) \v7    B B0 7\b Aj$ \v~# Ak"$   ~ E@B \f\v   Au"s k"­B  g"AÑ j_ )\bBÀ A k­B0|BB  A H! ) \v7    7\b Aj$ \vf~# Ak"$   ~ E@B \f\v  ­B Að  g"Ask_ )\bBÀ A k­B0|! ) \v7    7\b Aj$ \vP~@ AÀ q@  A@j­!B !\f\v E\r  AÀ  k­  ­"!  !\v   7    7\b\vÕ\n\t~# Aà k"$  Bÿÿÿÿÿÿ?!\n  B!\v Bÿÿÿÿÿÿ?"B !\r B0§Aÿÿq!@@ B0§Aÿÿq"\bAÿÿkA~O@ AÿÿkA~K\r\v P Bÿÿÿÿÿÿÿÿÿ "\fBÀÿÿ T \fBÀÿÿ QE@ B !\v\f\v P Bÿÿÿÿÿÿÿÿÿ "BÀÿÿ T BÀÿÿ QE@ B !\v !\f\v  \fBÀÿÿ P@  P@Bàÿÿ !\vB !\f\v \vBÀÿÿ !\vB !\f\v  BÀÿÿ P@  \f!B ! P@Bàÿÿ !\v\f\v \vBÀÿÿ !\v\f\v  \fP@B !\f\v  P@B !\f\v \fBÿÿÿÿÿÿ?X@ AÐ j     P"yBÀ B  |§"Ak_A k! )X"B !\r )P!\v Bÿÿÿÿÿÿ?V\r  A@k  \n  \n \nP"\tyBÀ B  \t|§"\tAk_  \tkAj! )H!\n )@!\v  \bj jAÿÿ k!@ \nB"B B\b" B "~" B"B "\n \rB"\r~|"\f T­ \f B1 Bÿÿÿÿ" Bÿÿÿÿ"~|" \fT­|  \r~|  Bþÿ"\f ~"  \n~|" T­   Bÿÿÿÿ"~|" T­||" T­|  \r~"  ~|" T­B  B |  B |" T­|  \f \r~" \n ~|"\r  ~|"  ~|"B   V­ \r T­  \rT­||B |" T­|    \f~"\r  \n~|"B   \rT­B |"\n T­ \n B |" \nT­||"\n T­| \n  B "  \f~|" T­|" T­|" \nT­|"BÀ B R@ Aj!\f\v B?!\n B B?! B B?! B! \n B!\v AÿÿN@ \vBÀÿÿ !\vB !\f\v~ A L@A k"\bAÿ M@ A0j   Aÿ j"_ A j   _ Aj   \bf    \bf )0 )8B R­ )  )! )( )! ) ! )\b\f\vB !\f\v Bÿÿÿÿÿÿ? ­B0\v \v!\v P B Y BQE@ \v B|"P­|!\v\f\v  BB R@ !\f\v \v  B|" T­|!\v\v   7    \v7\b Aà j$ \vu~    ~  ~| B " B "~| Bÿÿÿÿ" Bÿÿÿÿ"~"B   ~|"B |  ~ Bÿÿÿÿ|"B |7\b   Bÿÿÿÿ B 7 \vD# Ak"$      B^ ) !   )\b7\b   7  Aj$ \v   $ \v #   kApq" $   \v # \v AÜé ( E@Aàé  6 AÜé   6 \v\v¾#AF@##( Ak6 #( "( !  (! (\b! (\f! (!\v#AF@##( Ak6 #( ( !\v#E@Aèé ( ! \v  #AFr@#E@Aìé ( !\v@#E@Aìé  Ak"6  A J!\v  #"#AFr@@#E@Aèé ( "  Atj( ! At"  j(! \v#E Er@    A #AF\r\v#E@Aìé Aìé ( "Ak"6  A J" \r\v\v#  Aèé ( \v! \v#E@  ( ! A !Aìé A 6 Aèé   6   \r\v\v\v#E@Aðé A:  \v\v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f  6##( Aj6 \vÕ~#AF@##( Ak6 #( "( !  (! )\b! (!\v#E#AF##( Ak6 #( (  \vEr@     \n !A #AF\r !\v#E@ \v \v!#(  6 ##( Aj6 #( "  6   6  7\b  6##( Aj6 B \vÓ#AF@##( Ak6 #( "( !  (! (\b! (\f!\v#E#AF##( Ak6 #( (  \vEr@      !A #AF\r ! \v#E@  \v \v!#(  6 ##( Aj6 #( "  6   6  6\b  6\f##( Aj6 A \v³#AF@##( A\bk6 #( "( !  (!\v#E#AF##( Ak6 #( (  \vEr@     !A #AF\r ! \v#E@  \v \v!#(  6 ##( Aj6 #( "  6   6##( A\bj6 A \v#AF@##( A$k6 #( "( !  (! +\b! (! (! (! (! ( !\v#E#AF##( Ak6 #( (  \b\vEr@         \v !\bA #AF\r \b! \v#E@  \v \v!\b#(  \b6 ##( Aj6 #( "\b  6  \b 6 \b 9\b \b 6 \b 6 \b 6 \b 6 \b 6 ##( A$j6 A \v A$  $#( #(K@ \v\v A $#( #(K@ \v\v A$  $#( #(K@ \v\v A $#( #(K@ \v\v #\v\vï0 A\b\v¶)| ID  | Name                   | Phone           | Email                     | Calls | University infinity 6. Search by Category 14. Mark / Unmark Emergency -+   0X0x -0X+0X 0X-0x+0x 0x w contacts_export.csv contacts.txt contacts_backup.txt deleted.txt 0. Exit 7. Edit Contact 18. Permanently Delete Contact 8. Delete Contact 17. Restore Deleted Contact 1. Add Contact 13. Show Emergency Contacts 10. Sort Contacts 2. View All Contacts 11. Show Favorites 22. Find Duplicates Yes 23. Statistics Farzana Biswas %s Other Daffodil Smart City, Savar 25. Create Backup 26. Restore Backup No Abir Hasan Sakib Hasan nan tanvir@gmail.com abir@gmail.com sadman@gmail.com sakib@gmail.com Samiul Islam 19. Simulate Call Work inf 12. Mark / Unmark Favorite 9. Undo Delete 16. Recently Deleted Tanvir Ahmed 1. A to Z\n2. Z to A\n3. Most Called 15. Recently Added bench@edu.bd samiul@diu.edu.bd farzana@diu.edu.bd 017%08d %d|%59[^|]|%24[^|]|%59[^|]|%99[^|]|%29[^|]|%19[^|]|%d|%d|%d Student %c%c%c%c Sadman Sakib rwa Dhaka 24. Export to CSV NAN INF \n========================================== \n=== BENCHMARK: 10000 contacts === \n=== EMERGENCY CONTACTS === \n=== FAVORITE CONTACTS === \n=== STATISTICS === \n=== DUPLICATE CHECK === \n=== RECENTLY DELETED === \n=== RECENT CALLS (LRU, most recent first) === \n=== RECENTLY ADDED (latest ID first) === No prefix match. Fuzzy suggestions (Levenshtein): 01812345679 01712345678 06-06-2005 05-05-2005 04-04-2005 03-03-2005 02-02-2005 01-01-2005 01312345683 01512345682 01612345681 +8801 01912345680 \nPhonebook is empty. Recently Deleted is empty. Name and phone cannot be empty. Generating dummy contacts in memory. No contact in this category. No calls made yet. Use Simulate Call first. Contact moved to Recently Deleted. Use Undo to restore it. Invalid email format. Invalid phone number. Use 01XXXXXXXXX format. Duplicate. This phone number already exists. No favorite contacts. No contact found with this number. That phone belongs to another contact. Keeping old number. Invalid phone. Keeping old number. Please enter a valid number. No contact data file found to back up. Nothing to undo. No recent calls recorded in this session. Invalid email. Keeping old email. Welcome to Phonebook Final. Contacts saved. Goodbye. \nPress Enter to continue. Press Enter to keep the current value. Could not create export file. Could not create destination file. No contacts available. Benchmark target not found. Deleted contact not found. Contact not found. Backup file not found. Source file not found. No duplicate phone numbers found. No substring match found. No similar name found. Contacts sorted. Contact permanently deleted. Contact updated. Last deleted contact restored. Contact restored. Backup restored. A contact with this phone already exists. Undo cancelled. Delete cancelled. A contact with this phone already exists. Restore cancelled. Memory allocation failed. No emergency contacts marked. Invalid choice. Enter 0-27. ------------------------------------------ \n---------------------------------------- \n--- Search by Category --- \n--- Add New Contact --- \n--- Simulate Phone Call --- \n--- Search by Name (Trie Prefix) --- \n--- Search by Phone (Hash Table) --- \n--- Substring / Last-4 Search (KMP) --- +-----+------------------------+-----------------+---------------------------+-------+ 3. Search by Name (Trie + Fuzzy)         PHONEBOOK FINAL (C Project) 27. Benchmark (10000 contacts) 20. Top 5 Most Called (Heap) (null) 4. Search by Phone (Hash) 21. Recent Calls (LRU) 5. Substring / Last-4 Search (KMP) Emergency status changed to  Favorite status changed to  Enter category:  Enter Contact ID to edit:  Enter first few letters:  Choose order:  Enter phone number:  Enter part of name, phone or email:  Enter deleted Contact ID to permanently remove:  Enter Contact ID to delete:  Enter deleted Contact ID to restore:  Full name:  Enter your choice:  New category [%s]:  New birthday [%s]:  New address [%s]:  New email [%s]:  New phone [%s]:  New name [%s]:  Enter phone number or Contact ID:  Enter Contact ID:  Category (Family/Friends/Work/University/Other):  Confirm delete (y for yes, n for no):  Mark as Emergency (1 for Yes, 0 for No):  Mark as Favorite (1 for Yes, 0 for No):  Address (optional):  Email (optional):  Birthday (DD-MM-YYYY, optional):  Phone (01XXXXXXXXX):  \nEmergency :  Favorite  :  \r | %-3d | %-22.22s | %-15.15s | %-25.25s | %-5d |\n Linear Search O(N) : %.3f ms\n Trie Search O(L)   : %.3f ms\n Hash Search O(1)   : %.3f ms\n ID,Name,Phone,Email,Address,Category,Birthday,Favorite,Emergency,Calls\n Contacts exported to %s\n Duplicate phone %s: %s and %s\n Backup created: %s\n Category  : %s\n Birthday  : %s\n Address   : %s\n Email     : %s\n Phone     : %s\n Name      : %s\n %d|%s|%s|%s|%s|%s|%s|%d|%d|%d\n %d,"%s","%s","%s","%s","%s","%s",%d,%d,%d\n Calling %s (%s). Total calls: %d\n Contact added. ID: %d\n Emergency contacts : %d\n %s : %d\n Favorite contacts  : %d\n Recently deleted   : %d\n Total contacts     : %d\n \nCalls     : %d\n Total calls        : %d\n ID        : %d\n \n=== TOP %d MOST CALLED (Max-Heap) ===\n \n=== ALL CONTACTS (%d) ===\n Found %d contact(s) for prefix.\n Could not save %s.\n Trie is about %.1f times faster than Linear Search.\n Restored your original %d contact(s).\n KMP matched %d contact(s).\n Loaded %d contact(s).\n    È AÀ1\vA \v           \t    \v         \n\n\n  \t\v  \t\v  \v     A2\v!         \v\r \r   \t   \t    AË2\v\f A×2\v        \t\f     \f  \f A3\v A3\v       \t        A¿3\v AË3\v        \t             A4\v         \t A³4\v A¿4\v        \t        Aí4\v Aù4\vÃ        \t         0123456789ABCDEFÑt W½*pRÿÿ>\'\n   d   è  \'    @B   áõ5q kÿÿÿÎûÿÿ¿ÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿ \b\tÿÿÿÿÿÿÿ\n\v\f\r !"#ÿÿÿÿÿÿ\n\v\f\r !"#ÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿ          À  À  À  À  À  À\b  À\t  À\n  À\v  À\f  À\r  À  À  À  À  À  À  À  À  À  À  À  À  À  À  À  À  À  À  À   ³  Ã  Ã  Ã  Ã  Ã  Ã  Ã\b  Ã\t  Ã\n  Ã\v  Ã\f  Ã\r  Ó  Ã  Ã  \f» \fÃ \fÃ \fÃ \fÛ AÀ9\v\t        AÔ9\v Aì9\v      è.    A:\v A:\vÿÿÿÿ\n AØ:\v\vÈ  .   5') } function getBinarySync(A) { return A } async function getWasmBinary(A) { return getBinarySync(A) } async function instantiateArrayBuffer(A, r) { try { var v = await getWasmBinary(A); return await WebAssembly.instantiate(v, r) } catch (A) { err(`failed to asynchronously prepare wasm: ${A}`), abort(A) } } async function instantiateAsync(A, r, v) { return instantiateArrayBuffer(r, v) } function getWasmImports() { return { env: wasmImports, wasi_snapshot_preview1: wasmImports } } class ExitStatus { name = "ExitStatus"; constructor(A) { this.message = `Program terminated with exit(${A})`, this.status = A } } var HEAP16, HEAP32, HEAP64, HEAPU32, HEAPU8, callRuntimeCallbacks = A => { for (; A.length > 0;)A.shift()(Module) }, onPostRuns = [], onPreRuns = [], dynCalls = {}, noExitRuntime = !1, FS_createDataFile = (...A) => FS.createDataFile(...A), preloadPlugins = [], FS_handledByPreloadPlugin = async (A, r) => { for (var v of ("undefined" != typeof Browser && Browser.init(), preloadPlugins)) if (v.canHandle(r)) return v.handle(A, r); return A }, PATH = { isAbs: A => "/" === A.charAt(0), splitPath: A => /^(\/?|)([\s\S]*?)((?:\.{1,2}|[^\/]+?|)(\.[^.\/]*|))(?:[\/]*)$/.exec(A).slice(1), normalizeArray: (A, r) => { for (var v = 0, t = A.length - 1; t >= 0; t--) { var e = A[t]; "." === e ? A.splice(t, 1) : ".." === e ? (A.splice(t, 1), v++) : v && (A.splice(t, 1), v--) } if (r) for (; v; v--)A.unshift(".."); return A }, normalize: A => { var r = PATH.isAbs(A), v = "/" === A.slice(-1); return (A = PATH.normalizeArray(A.split("/").filter(A => !!A), !r).join("/")) || r || (A = "."), A && v && (A += "/"), (r ? "/" : "") + A }, dirname: A => { var r = PATH.splitPath(A), v = r[0], t = r[1]; return v || t ? (t && (t = t.slice(0, -1)), v + t) : "." }, basename: A => A && A.match(/([^\/]+|\/)\/*$/)[1], join: (...A) => PATH.normalize(A.join("/")), join2: (A, r) => PATH.normalize(A + "/" + r) }, PATH_FS = { resolve: (...A) => { for (var r = "", v = !1, t = A.length - 1; t >= -1 && !v; t--) { var e = t >= 0 ? A[t] : FS.cwd(); if ("string" != typeof e) throw new TypeError("Arguments to path.resolve must be strings"); if (!e) return ""; r = e + "/" + r, v = PATH.isAbs(e) } return (v ? "/" : "") + (r = PATH.normalizeArray(r.split("/").filter(A => !!A), !v).join("/")) || "." }, relative: (A, r) => { function v(A) { for (var r = 0; r < A.length && "" === A[r]; r++); for (var v = A.length - 1; v >= 0 && "" === A[v]; v--); return r > v ? [] : A.slice(r, v - r + 1) } A = PATH_FS.resolve(A).slice(1), r = PATH_FS.resolve(r).slice(1); for (var t = v(A.split("/")), e = v(r.split("/")), n = Math.min(t.length, e.length), o = n, a = 0; a < n; a++)if (t[a] !== e[a]) { o = a; break } var E = []; for (a = o; a < t.length; a++)E.push(".."); return (E = E.concat(e.slice(o))).join("/") } }, dependenciesPromise = null, dependenciesPromiseResolve = null, resolveRunDependencies = async () => dependenciesPromise, runDependencies = 0, removeRunDependency = () => { runDependencies--, Module.monitorRunDependencies?.(runDependencies), runDependencies || dependenciesPromiseResolve() }, addRunDependency = () => { runDependencies || (dependenciesPromise = new Promise(A => dependenciesPromiseResolve = A)), runDependencies++, Module.monitorRunDependencies?.(runDependencies) }, asyncLoad = async A => { var r = await readAsync(A); return new Uint8Array(r) }, getUniqueRunDependency = A => A, FS_preloadFile = async (A, r, v, t, e, n, o, a) => { var E = r ? PATH_FS.resolve(PATH.join2(A, r)) : A; getUniqueRunDependency(`cp ${E}`), addRunDependency(); try { var F = v; "string" == typeof v && (F = await asyncLoad(v)), F = await FS_handledByPreloadPlugin(F, E), a?.(), n || FS_createDataFile(A, r, F, t, e, o) } finally { removeRunDependency() } }, lengthBytesUTF8 = A => { for (var r = 0, v = 0; v < A.length; ++v) { var t = A.codePointAt(v); t <= 127 ? r++ : t <= 2047 ? r += 2 : t <= 65535 ? r += 3 : (r += 4, v++) } return r }, stringToUTF8Array = (A, r, v, t) => { if (!(t > 0)) return 0; for (var e = v, n = v + t - 1, o = 0; o < A.length; ++o) { var a = A.codePointAt(o); if (a <= 127) { if (v >= n) break; r[v++] = a } else if (a <= 2047) { if (v + 1 >= n) break; r[v++] = 192 | a >> 6, r[v++] = 128 | 63 & a } else if (a <= 65535) { if (v + 2 >= n) break; r[v++] = 224 | a >> 12, r[v++] = 128 | a >> 6 & 63, r[v++] = 128 | 63 & a } else { if (v + 3 >= n) break; r[v++] = 240 | a >> 18, r[v++] = 128 | a >> 12 & 63, r[v++] = 128 | a >> 6 & 63, r[v++] = 128 | 63 & a, o++ } } return r[v] = 0, v - e }, intArrayFromString = (A, r, v) => { var t = v > 0 ? v : lengthBytesUTF8(A) + 1, e = new Array(t), n = stringToUTF8Array(A, e, 0, e.length); return r && (e.length = n), e }, FS_fileDataToTypedArray = A => ("string" == typeof A && (A = intArrayFromString(A, !0)), A.subarray || (A = new Uint8Array(A)), A), FS_getMode = (A, r) => { var v = 0; return A && (v |= 365), r && (v |= 146), v }, FS_modeStringToFlags = A => { if ("string" != typeof A) return A; var r = { r: 0, "r+": 2, w: 577, "w+": 578, a: 1089, "a+": 1090 }[A]; if (void 0 === r) throw new Error(`Unknown file open mode: ${A}`); return r }, mmapAlloc = () => { abort() }, MEMFS = { ops_table: null, mount: A => MEMFS.createNode(null, "/", 16895, 0), createNode(A, r, v, t) { if (FS.isBlkdev(v) || FS.isFIFO(v)) throw new FS.ErrnoError(63); MEMFS.ops_table ||= { dir: { node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr, lookup: MEMFS.node_ops.lookup, mknod: MEMFS.node_ops.mknod, rename: MEMFS.node_ops.rename, unlink: MEMFS.node_ops.unlink, rmdir: MEMFS.node_ops.rmdir, readdir: MEMFS.node_ops.readdir, symlink: MEMFS.node_ops.symlink }, stream: { llseek: MEMFS.stream_ops.llseek } }, file: { node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr }, stream: { llseek: MEMFS.stream_ops.llseek, read: MEMFS.stream_ops.read, write: MEMFS.stream_ops.write, mmap: MEMFS.stream_ops.mmap, msync: MEMFS.stream_ops.msync } }, link: { node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr, readlink: MEMFS.node_ops.readlink }, stream: {} }, chrdev: { node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr }, stream: FS.chrdev_stream_ops } }; var e = FS.createNode(A, r, v, t); return FS.isDir(e.mode) ? (e.node_ops = MEMFS.ops_table.dir.node, e.stream_ops = MEMFS.ops_table.dir.stream, e.contents = {}) : FS.isFile(e.mode) ? (e.node_ops = MEMFS.ops_table.file.node, e.stream_ops = MEMFS.ops_table.file.stream, e.usedBytes = 0, e.contents = MEMFS.emptyFileContents ??= new Uint8Array(0)) : FS.isLink(e.mode) ? (e.node_ops = MEMFS.ops_table.link.node, e.stream_ops = MEMFS.ops_table.link.stream) : FS.isChrdev(e.mode) && (e.node_ops = MEMFS.ops_table.chrdev.node, e.stream_ops = MEMFS.ops_table.chrdev.stream), e.atime = e.mtime = e.ctime = Date.now(), A && (A.contents[r] = e, A.atime = A.mtime = A.ctime = e.atime), e }, getFileDataAsTypedArray: A => A.contents.subarray(0, A.usedBytes), expandFileStorage(A, r) { var v = A.contents.length; if (!(v >= r)) { r = Math.max(r, v * (v < 1048576 ? 2 : 1.125) >>> 0), v && (r = Math.max(r, 256)); var t = MEMFS.getFileDataAsTypedArray(A); A.contents = new Uint8Array(r), A.contents.set(t) } }, resizeFileStorage(A, r) { if (A.usedBytes != r) { var v = A.contents; A.contents = new Uint8Array(r), A.contents.set(v.subarray(0, Math.min(r, A.usedBytes))), A.usedBytes = r } }, node_ops: { getattr(A) { var r = {}; return r.dev = FS.isChrdev(A.mode) ? A.id : 1, r.ino = A.id, r.mode = A.mode, r.nlink = 1, r.uid = 0, r.gid = 0, r.rdev = A.rdev, FS.isDir(A.mode) ? r.size = 4096 : FS.isFile(A.mode) ? r.size = A.usedBytes : FS.isLink(A.mode) ? r.size = A.link.length : r.size = 0, r.atime = new Date(A.atime), r.mtime = new Date(A.mtime), r.ctime = new Date(A.ctime), r.blksize = 4096, r.blocks = Math.ceil(r.size / r.blksize), r }, setattr(A, r) { for (const v of ["mode", "atime", "mtime", "ctime"]) null != r[v] && (A[v] = r[v]); void 0 !== r.size && MEMFS.resizeFileStorage(A, r.size) }, lookup(A, r) { throw MEMFS.doesNotExistError || (MEMFS.doesNotExistError = new FS.ErrnoError(44), MEMFS.doesNotExistError.stack = "<generic error, no stack>"), MEMFS.doesNotExistError }, mknod: (A, r, v, t) => MEMFS.createNode(A, r, v, t), rename(A, r, v) { var t; try { t = FS.lookupNode(r, v) } catch (A) { } if (t && FS.isDir(A.mode)) for (var e in t.contents) throw new FS.ErrnoError(55); delete A.parent.contents[A.name], r.contents[v] = A, A.name = v, r.ctime = r.mtime = A.parent.ctime = A.parent.mtime = Date.now() }, unlink(A, r) { delete A.contents[r], A.ctime = A.mtime = Date.now() }, rmdir(A, r) { var v = FS.lookupNode(A, r); for (var t in v.contents) throw new FS.ErrnoError(55); delete A.contents[r], A.ctime = A.mtime = Date.now() }, readdir: A => [".", "..", ...Object.keys(A.contents)], symlink(A, r, v) { var t = MEMFS.createNode(A, r, 41471, 0); return t.link = v, t }, readlink(A) { if (!FS.isLink(A.mode)) throw new FS.ErrnoError(28); return A.link } }, stream_ops: { read(A, r, v, t, e) { var n = A.node.contents; if (e >= A.node.usedBytes) return 0; var o = Math.min(A.node.usedBytes - e, t); return r.set(n.subarray(e, e + o), v), o }, write(A, r, v, t, e, n) { if (r.buffer === HEAP8.buffer && (n = !1), !t) return 0; var o = A.node; return o.mtime = o.ctime = Date.now(), n ? (o.contents = r.subarray(v, v + t), o.usedBytes = t) : o.usedBytes || e ? (MEMFS.expandFileStorage(o, e + t), o.contents.set(r.subarray(v, v + t), e), o.usedBytes = Math.max(o.usedBytes, e + t)) : (o.contents = r.slice(v, v + t), o.usedBytes = t), t }, llseek(A, r, v) { var t = r; if (1 === v ? t += A.position : 2 === v && FS.isFile(A.node.mode) && (t += A.node.usedBytes), t < 0) throw new FS.ErrnoError(28); return t }, mmap(A, r, v, t, e) { if (!FS.isFile(A.node.mode)) throw new FS.ErrnoError(43); var n, o, a = A.node.contents; if (2 & e || a.buffer !== HEAP8.buffer) { if (o = !0, !(n = mmapAlloc())) throw new FS.ErrnoError(48); a && ((v > 0 || v + r < a.length) && (a = a.subarray ? a.subarray(v, v + r) : a.slice(v, v + r)), HEAP8.set(a, n)) } else o = !1, n = a.byteOffset; return { ptr: n, allocated: o } }, msync: (A, r, v, t, e) => (MEMFS.stream_ops.write(A, r, 0, t, v, !1), 0) } }, FS_stdin_getChar_buffer = [], FS_stdin_getChar = () => { if (!FS_stdin_getChar_buffer.length) { var A = null; if (ENVIRONMENT_IS_NODE) { var r = Buffer.alloc(256), v = 0; try { v = fs.readSync(process.stdin.fd, r, 0, 256) } catch (A) { if (!A.toString().includes("EOF")) throw A; v = 0 } v > 0 && (A = r.toString("utf-8", 0, v)) } else globalThis.window?.prompt && null !== (A = window.prompt("Input: ")) && (A += "\n"); if (!A) return null; FS_stdin_getChar_buffer = intArrayFromString(A, !0) } return FS_stdin_getChar_buffer.shift() }, UTF8Decoder = globalThis.TextDecoder && new TextDecoder, findStringEnd = (A, r, v, t) => { var e = r + v; if (t) return e; for (; A[r] && !(r >= e);)++r; return r }, UTF8ArrayToString = (A, r = 0, v, t) => { var e = findStringEnd(A, r, v, t); if (e - r > 16 && A.buffer && UTF8Decoder) return UTF8Decoder.decode(A.subarray(r, e)); for (var n = ""; r < e;) { var o = A[r++]; if (128 & o) { var a = 63 & A[r++]; if (192 != (224 & o)) { var E = 63 & A[r++]; if ((o = 224 == (240 & o) ? (15 & o) << 12 | a << 6 | E : (7 & o) << 18 | a << 12 | E << 6 | 63 & A[r++]) < 65536) n += String.fromCharCode(o); else { var F = o - 65536; n += String.fromCharCode(55296 | F >> 10, 56320 | 1023 & F) } } else n += String.fromCharCode((31 & o) << 6 | a) } else n += String.fromCharCode(o) } return n }, TTY = { ttys: [], init() { }, shutdown() { }, register(A, r) { TTY.ttys[A] = { input: [], output: [], ops: r }, FS.registerDevice(A, TTY.stream_ops) }, stream_ops: { open(A) { var r = TTY.ttys[A.node.rdev]; if (!r) throw new FS.ErrnoError(43); A.tty = r, A.seekable = !1 }, close(A) { A.tty.ops.fsync(A.tty) }, fsync(A) { A.tty.ops.fsync(A.tty) }, read(A, r, v, t, e) { if (!A.tty || !A.tty.ops.get_char) throw new FS.ErrnoError(60); for (var n = 0, o = 0; o < t; o++) { var a; try { a = A.tty.ops.get_char(A.tty) } catch (A) { throw new FS.ErrnoError(29) } if (void 0 === a && !n) throw new FS.ErrnoError(6); if (null == a) break; if (n++, r[v + o] = a, 10 === a) break } return n && (A.node.atime = Date.now()), n }, write(A, r, v, t, e) { if (!A.tty || !A.tty.ops.put_char) throw new FS.ErrnoError(60); try { for (var n = 0; n < t; n++)A.tty.ops.put_char(A.tty, r[v + n]) } catch (A) { throw new FS.ErrnoError(29) } return t && (A.node.mtime = A.node.ctime = Date.now()), n } }, default_tty_ops: { get_char: A => FS_stdin_getChar(), put_char(A, r) { null === r || 10 === r ? (out(UTF8ArrayToString(A.output)), A.output = []) : 0 != r && A.output.push(r) }, fsync(A) { A.output?.length > 0 && (out(UTF8ArrayToString(A.output)), A.output = []) }, ioctl_tcgets: A => ({ c_iflag: 25856, c_oflag: 5, c_cflag: 191, c_lflag: 35387, c_cc: [3, 28, 127, 21, 4, 0, 1, 0, 17, 19, 26, 0, 18, 15, 23, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }), ioctl_tcsets: (A, r, v) => 0, ioctl_tiocgwinsz: A => [24, 80] }, default_tty1_ops: { put_char(A, r) { null === r || 10 === r ? (err(UTF8ArrayToString(A.output)), A.output = []) : 0 != r && A.output.push(r) }, fsync(A) { A.output?.length > 0 && (err(UTF8ArrayToString(A.output)), A.output = []) } } }, initRandomFill = () => { if (ENVIRONMENT_IS_NODE) { var A = require("node:crypto"); return r => (A.randomFillSync(r), 0) } return A => (crypto.getRandomValues(A), 0) }, randomFill = A => (randomFill = initRandomFill())(A), FS = { root: null, mounts: [], devices: {}, streams: [], nextInode: 1, nameTable: [], currentPath: "/", initialized: !1, ignorePermissions: !0, syncFSRequests: 0, ErrnoError: class { name = "ErrnoError"; constructor(A) { this.errno = A } }, FSStream: class { shared = {}; get object() { return this.node } set object(A) { this.node = A } get isRead() { return 1 != (2097155 & this.flags) } get isWrite() { return !!(2097155 & this.flags) } get isAppend() { return 1024 & this.flags } get flags() { return this.shared.flags } set flags(A) { this.shared.flags = A } get position() { return this.shared.position } set position(A) { this.shared.position = A } }, FSNode: class { node_ops = {}; stream_ops = {}; readMode = 365; writeMode = 146; mounted = null; constructor(A, r, v, t) { A || (A = this), this.parent = A, this.mount = A.mount, this.id = FS.nextInode++, this.name = r, this.mode = v, this.rdev = t, this.atime = this.mtime = this.ctime = Date.now() } get read() { return (this.mode & this.readMode) === this.readMode } set read(A) { A ? this.mode |= this.readMode : this.mode &= ~this.readMode } get write() { return (this.mode & this.writeMode) === this.writeMode } set write(A) { A ? this.mode |= this.writeMode : this.mode &= ~this.writeMode } get isFolder() { return FS.isDir(this.mode) } get isDevice() { return FS.isChrdev(this.mode) } addListener(A, r = !1) { var v = { cb: A, exclusive: r }, t = this.listeners ??= new Set; return t.add(v), { listeners: t, entry: v } } notifyListeners(A) { if (this.listeners) { var r; for (var v of this.listeners) v.exclusive ? (r ||= []).push(v) : v.cb(A); if (r) { var t = (this.exclTurn || 0) % r.length; this.exclTurn = t + 1, r[t].cb(A) } } } }, lookupPath(A, r = {}) { if (!A) throw new FS.ErrnoError(44); r.follow_mount ??= !0, PATH.isAbs(A) || (A = FS.cwd() + "/" + A); A: for (var v = 0; v < 40; v++) { for (var t = A.split("/").filter(A => !!A), e = FS.root, n = "/", o = 0; o < t.length; o++) { var a = o === t.length - 1; if (a && r.parent) break; if ("." !== t[o]) if (".." !== t[o]) { n = PATH.join2(n, t[o]); try { e = FS.lookupNode(e, t[o]) } catch (A) { if (44 === A?.errno && a && r.noent_okay) return { path: n }; throw A } if (!FS.isMountpoint(e) || a && !r.follow_mount || (e = e.mounted.root), FS.isLink(e.mode) && (!a || r.follow)) { if (!e.node_ops.readlink) throw new FS.ErrnoError(52); var E = e.node_ops.readlink(e); PATH.isAbs(E) || (E = PATH.dirname(n) + "/" + E), A = E + "/" + t.slice(o + 1).join("/"); continue A } } else { if (n = PATH.dirname(n), FS.isRoot(e)) { A = n + "/" + t.slice(o + 1).join("/"), v--; continue A } e = e.parent } } return { path: n, node: e } } throw new FS.ErrnoError(32) }, getPath(A) { for (var r; ;) { if (FS.isRoot(A)) { var v = A.mount.mountpoint; return r ? "/" !== v[v.length - 1] ? `${v}/${r}` : v + r : v } r = r ? `${A.name}/${r}` : A.name, A = A.parent } }, hashName(A, r) { for (var v = 0, t = 0; t < r.length; t++)v = (v << 5) - v + r.charCodeAt(t) | 0; return (A + v >>> 0) % FS.nameTable.length }, hashAddNode(A) { var r = FS.hashName(A.parent.id, A.name); A.name_next = FS.nameTable[r], FS.nameTable[r] = A }, hashRemoveNode(A) { var r = FS.hashName(A.parent.id, A.name); if (FS.nameTable[r] === A) FS.nameTable[r] = A.name_next; else for (var v = FS.nameTable[r]; v;) { if (v.name_next === A) { v.name_next = A.name_next; break } v = v.name_next } }, lookupNode(A, r) { var v = FS.mayLookup(A); if (v) throw new FS.ErrnoError(v); for (var t = FS.hashName(A.id, r), e = FS.nameTable[t]; e; e = e.name_next) { var n = e.name; if (e.parent.id === A.id && n === r) return e } return FS.lookup(A, r) }, createNode(A, r, v, t) { var e = new FS.FSNode(A, r, v, t); return FS.hashAddNode(e), e }, destroyNode(A) { FS.hashRemoveNode(A) }, isRoot: A => A === A.parent, isMountpoint: A => !!A.mounted, isFile: A => 32768 == (61440 & A), isDir: A => 16384 == (61440 & A), isLink: A => 40960 == (61440 & A), isChrdev: A => 8192 == (61440 & A), isBlkdev: A => 24576 == (61440 & A), isFIFO: A => 4096 == (61440 & A), isSocket: A => !(49152 & ~A), flagsToPermissionString(A) { var r = ["r", "w", "rw"][3 & A]; return 512 & A && (r += "w"), r }, nodePermissions: (A, r) => FS.ignorePermissions || (!r.includes("r") || 292 & A.mode) && (!r.includes("w") || 146 & A.mode) && (!r.includes("x") || 73 & A.mode) ? 0 : 2, mayLookup(A) { if (!FS.isDir(A.mode)) return 54; var r = FS.nodePermissions(A, "x"); return r || (A.node_ops.lookup ? 0 : 2) }, mayCreate(A, r) { if (!FS.isDir(A.mode)) return 54; try { return FS.lookupNode(A, r), 20 } catch (A) { } return FS.nodePermissions(A, "wx") }, mayDelete(A, r, v) { var t; try { t = FS.lookupNode(A, r) } catch (A) { return A.errno } var e = FS.nodePermissions(A, "wx"); if (e) return e; if (v) { if (!FS.isDir(t.mode)) return 54; if (FS.isRoot(t) || FS.getPath(t) === FS.cwd()) return 10 } else if (FS.isDir(t.mode)) return 31; return 0 }, mayOpen(A, r) { if (!A) return 44; if (FS.isLink(A.mode)) return 32; var v = FS.flagsToPermissionString(r); return FS.isDir(A.mode) && ("r" !== v || 576 & r) ? 31 : FS.nodePermissions(A, v) }, checkOpExists(A, r) { if (!A) throw new FS.ErrnoError(r); return A }, nextfd() { for (var A = 0; A <= 4096; A++)if (!FS.streams[A]) return A; throw new FS.ErrnoError(33) }, getStreamChecked(A) { var r = FS.getStream(A); if (!r) throw new FS.ErrnoError(8); return r }, getStream: A => FS.streams[A], createStream: (A, r = -1) => (A = Object.assign(new FS.FSStream, A), -1 == r && (r = FS.nextfd()), A.fd = r, FS.streams[r] = A, A), closeStream(A) { FS.streams[A] = null }, dupStream(A, r = -1) { var v = FS.createStream(A, r); return v.stream_ops?.dup?.(v), v }, doSetAttr(A, r, v) { var t = A?.stream_ops.setattr, e = t ? A : r; t ??= r.node_ops.setattr, FS.checkOpExists(t, 63); try { t(e, v) } catch (A) { if (A instanceof RangeError) throw new FS.ErrnoError(22); throw A } }, chrdev_stream_ops: { open(A) { var r = FS.getDevice(A.node.rdev); A.stream_ops = r.stream_ops, A.stream_ops.open?.(A) }, llseek() { throw new FS.ErrnoError(70) } }, major: A => A >> 8, minor: A => 255 & A, makedev: (A, r) => A << 8 | r, registerDevice(A, r) { FS.devices[A] = { stream_ops: r } }, getDevice: A => FS.devices[A], getMounts(A) { for (var r = [], v = [A]; v.length;) { var t = v.pop(); r.push(t), v.push(...t.mounts) } return r }, syncfs(A, r) { "function" == typeof A && (r = A, A = !1), FS.syncFSRequests++, FS.syncFSRequests > 1 && err(`warning: ${FS.syncFSRequests} FS.syncfs operations in flight at once, probably just doing extra work`); var v = FS.getMounts(FS.root.mount), t = 0; function e(A) { return FS.syncFSRequests--, r(A) } function n(A) { if (A) return n.errored ? void 0 : (n.errored = !0, e(A)); ++t >= v.length && e(null) } for (var o of v) o.type.syncfs ? o.type.syncfs(o, A, n) : n(null) }, mount(A, r, v) { var t, e = "/" === v, n = !v; if (e && FS.root) throw new FS.ErrnoError(10); if (!e && !n) { var o = FS.lookupPath(v, { follow_mount: !1 }); if (v = o.path, t = o.node, FS.isMountpoint(t)) throw new FS.ErrnoError(10); if (!FS.isDir(t.mode)) throw new FS.ErrnoError(54) } var a = { type: A, opts: r, mountpoint: v, mounts: [] }, E = A.mount(a); return E.mount = a, a.root = E, e ? FS.root = E : t && (t.mounted = a, t.mount && t.mount.mounts.push(a)), E }, unmount(A) { var r = FS.lookupPath(A, { follow_mount: !1 }); if (!FS.isMountpoint(r.node)) throw new FS.ErrnoError(28); var v = r.node, t = v.mounted, e = FS.getMounts(t); for (var [n, o] of Object.entries(FS.nameTable)) for (; o;) { var a = o.name_next; e.includes(o.mount) && FS.destroyNode(o), o = a } v.mounted = null; var E = v.mount.mounts.indexOf(t); v.mount.mounts.splice(E, 1) }, lookup: (A, r) => A.node_ops.lookup(A, r), mknod(A, r, v) { var t = FS.lookupPath(A, { parent: !0 }).node, e = PATH.basename(A); if (!e) throw new FS.ErrnoError(28); if ("." === e || ".." === e) throw new FS.ErrnoError(20); var n = FS.mayCreate(t, e); if (n) throw new FS.ErrnoError(n); if (!t.node_ops.mknod) throw new FS.ErrnoError(63); return t.node_ops.mknod(t, e, r, v) }, statfs: A => FS.statfsNode(FS.lookupPath(A, { follow: !0 }).node), statfsStream: A => FS.statfsNode(A.node), statfsNode(A) { var r = { bsize: 4096, frsize: 4096, blocks: 1e6, bfree: 5e5, bavail: 5e5, files: FS.nextInode, ffree: FS.nextInode - 1, fsid: 42, flags: 2, namelen: 255 }; return A.node_ops.statfs && Object.assign(r, A.node_ops.statfs(A.mount.opts.root)), r }, create: (A, r = 438) => (r &= 4095, r |= 32768, FS.mknod(A, r, 0)), mkdir: (A, r = 511) => (r &= 1023, r |= 16384, FS.mknod(A, r, 0)), mkdirTree(A, r = 511) { var v = A.split("/"), t = ""; for (var e of v) if (e) { (t || PATH.isAbs(A)) && (t += "/"), t += e; try { FS.mkdir(t, r) } catch (A) { if (20 != A.errno) throw A } } }, mkdev: (A, r, v) => (void 0 === v && (v = r, r = 438), r |= 8192, FS.mknod(A, r, v)), symlink(A, r) { if (!PATH_FS.resolve(A)) throw new FS.ErrnoError(44); var v = FS.lookupPath(r, { parent: !0 }).node; if (!v) throw new FS.ErrnoError(44); var t = PATH.basename(r), e = FS.mayCreate(v, t); if (e) throw new FS.ErrnoError(e); if (!v.node_ops.symlink) throw new FS.ErrnoError(63); return v.node_ops.symlink(v, t, A) }, link(A, r, v) { var t = FS.lookupPath(r, { parent: !0 }).node; if (!t) throw new FS.ErrnoError(44); var e = PATH.basename(r), n = FS.mayCreate(t, e); if (n) throw new FS.ErrnoError(n); if (!t.node_ops.link) throw new FS.ErrnoError(34); return t.node_ops.link(t, e, A, v) }, rename(A, r) { var v, t, e = PATH.dirname(A), n = PATH.dirname(r), o = PATH.basename(A), a = PATH.basename(r); if (v = FS.lookupPath(A, { parent: !0 }).node, t = FS.lookupPath(r, { parent: !0 }).node, !v || !t) throw new FS.ErrnoError(44); if (v.mount !== t.mount) throw new FS.ErrnoError(75); var E, F = FS.lookupNode(v, o), f = PATH_FS.relative(A, n); if ("." !== f.charAt(0)) throw new FS.ErrnoError(28); if ("." !== (f = PATH_FS.relative(r, e)).charAt(0)) throw new FS.ErrnoError(55); try { E = FS.lookupNode(t, a) } catch (A) { } if (F !== E) { var s = FS.isDir(F.mode), i = FS.mayDelete(v, o, s); if (i) throw new FS.ErrnoError(i); if (i = E ? FS.mayDelete(t, a, s) : FS.mayCreate(t, a)) throw new FS.ErrnoError(i); if (!v.node_ops.rename) throw new FS.ErrnoError(63); if (FS.isMountpoint(F) || E && FS.isMountpoint(E)) throw new FS.ErrnoError(10); if (t !== v && (i = FS.nodePermissions(v, "w"))) throw new FS.ErrnoError(i); FS.hashRemoveNode(F); try { v.node_ops.rename(F, t, a), E && FS.hashRemoveNode(E), F.parent = t } catch (A) { throw A } finally { FS.hashAddNode(F) } } }, rmdir(A) { var r = FS.lookupPath(A, { parent: !0 }).node, v = PATH.basename(A), t = FS.lookupNode(r, v), e = FS.mayDelete(r, v, !0); if (e) throw new FS.ErrnoError(e); if (!r.node_ops.rmdir) throw new FS.ErrnoError(63); if (FS.isMountpoint(t)) throw new FS.ErrnoError(10); r.node_ops.rmdir(r, v), FS.destroyNode(t) }, readdir(A) { var r = FS.lookupPath(A, { follow: !0 }).node; return FS.checkOpExists(r.node_ops.readdir, 54)(r) }, unlink(A) { var r = FS.lookupPath(A, { parent: !0 }).node; if (!r) throw new FS.ErrnoError(44); var v = PATH.basename(A), t = FS.lookupNode(r, v), e = FS.mayDelete(r, v, !1); if (e) throw new FS.ErrnoError(e); if (!r.node_ops.unlink) throw new FS.ErrnoError(63); if (FS.isMountpoint(t)) throw new FS.ErrnoError(10); r.node_ops.unlink(r, v), FS.destroyNode(t) }, readlink(A) { var r = FS.lookupPath(A).node; if (!r) throw new FS.ErrnoError(44); if (!r.node_ops.readlink) throw new FS.ErrnoError(28); return r.node_ops.readlink(r) }, stat(A, r = !1) { var v = FS.lookupPath(A, { follow: !r }).node; return FS.checkOpExists(v.node_ops.getattr, 63)(v) }, fstat(A) { var r = FS.getStreamChecked(A), v = r.node, t = r.stream_ops.getattr, e = t ? r : v; return t ??= v.node_ops.getattr, FS.checkOpExists(t, 63), t(e) }, lstat: A => FS.stat(A, !0), doChmod(A, r, v, t = !1) { FS.doSetAttr(A, r, { mode: 4095 & v | -4096 & r.mode, ctime: Date.now(), dontFollow: t }) }, chmod(A, r, v = !1) { var t; "string" == typeof A ? t = FS.lookupPath(A, { follow: !v }).node : t = A; FS.doChmod(null, t, r, v) }, lchmod(A, r) { FS.chmod(A, r, !0) }, fchmod(A, r) { var v = FS.getStreamChecked(A); FS.doChmod(v, v.node, r, !1) }, doChown(A, r, v = !1) { FS.doSetAttr(A, r, { timestamp: Date.now(), dontFollow: v }) }, chown(A, r, v, t = !1) { var e; "string" == typeof A ? e = FS.lookupPath(A, { follow: !t }).node : e = A; FS.doChown(null, e, t) }, lchown(A, r, v) { FS.chown(A, r, v, !0) }, fchown(A, r, v) { var t = FS.getStreamChecked(A); FS.doChown(t, t.node, !1) }, doTruncate(A, r, v) { if (FS.isDir(r.mode)) throw new FS.ErrnoError(31); if (!FS.isFile(r.mode)) throw new FS.ErrnoError(28); var t = FS.nodePermissions(r, "w"); if (t) throw new FS.ErrnoError(t); FS.doSetAttr(A, r, { size: v, timestamp: Date.now() }) }, truncate(A, r) { if (r < 0) throw new FS.ErrnoError(28); var v; "string" == typeof A ? v = FS.lookupPath(A, { follow: !0 }).node : v = A; FS.doTruncate(null, v, r) }, ftruncate(A, r) { var v = FS.getStreamChecked(A); if (r < 0 || !(2097155 & v.flags)) throw new FS.ErrnoError(28); FS.doTruncate(v, v.node, r) }, utime(A, r, v, t = !1) { var e = FS.lookupPath(A, { follow: !t }); FS.doSetAttr(null, e.node, { atime: r, mtime: v, dontFollow: t }) }, open(A, r, v = 438) { if ("" === A) throw new FS.ErrnoError(44); var t, e; v = 64 & (r = FS_modeStringToFlags(r)) ? 4095 & v | 32768 : 0, "object" == typeof A ? t = A : (e = A.endsWith("/"), ({ node: t, path: A } = FS.lookupPath(A, { follow: !(131072 & r), noent_okay: !0 }))); var n = !1; if (64 & r) if (t) { if (128 & r) throw new FS.ErrnoError(20) } else { if (e) throw new FS.ErrnoError(31); t = FS.mknod(A, 511 | v, 0), n = !0 } if (!t) throw new FS.ErrnoError(44); if (FS.isChrdev(t.mode) && (r &= -513), 65536 & r && !FS.isDir(t.mode)) throw new FS.ErrnoError(54); if (!n) { var o = FS.mayOpen(t, r); if (o) throw new FS.ErrnoError(o) } 512 & r && !n && FS.truncate(t, 0), r &= -131713; var a = FS.createStream({ node: t, path: FS.getPath(t), flags: r, seekable: !0, position: 0, stream_ops: t.stream_ops, ungotten: [], error: !1 }); return a.stream_ops.open && a.stream_ops.open(a), n && FS.chmod(t, 511 & v), a }, close(A) { if (FS.isClosed(A)) throw new FS.ErrnoError(8); A.getdents && (A.getdents = null), A.node?.notifyListeners(32); try { A.stream_ops.close && A.stream_ops.close(A) } catch (A) { throw A } finally { FS.closeStream(A.fd) } A.fd = null }, isClosed: A => null === A.fd, llseek(A, r, v) { if (FS.isClosed(A)) throw new FS.ErrnoError(8); if (!A.seekable || !A.stream_ops.llseek) throw new FS.ErrnoError(70); if (0 != v && 1 != v && 2 != v) throw new FS.ErrnoError(28); return A.position = A.stream_ops.llseek(A, r, v), A.ungotten = [], A.position }, read(A, r, v, t, e) { if (t < 0 || e < 0) throw new FS.ErrnoError(28); if (FS.isClosed(A)) throw new FS.ErrnoError(8); if (1 == (2097155 & A.flags)) throw new FS.ErrnoError(8); if (FS.isDir(A.node.mode)) throw new FS.ErrnoError(31); if (!A.stream_ops.read) throw new FS.ErrnoError(28); var n = void 0 !== e; if (n) { if (!A.seekable) throw new FS.ErrnoError(70) } else e = A.position; var o = A.stream_ops.read(A, r, v, t, e); return n || (A.position += o), o }, write(A, r, v, t, e, n) { if (t < 0 || e < 0) throw new FS.ErrnoError(28); if (FS.isClosed(A)) throw new FS.ErrnoError(8); if (!(2097155 & A.flags)) throw new FS.ErrnoError(8); if (FS.isDir(A.node.mode)) throw new FS.ErrnoError(31); if (!A.stream_ops.write) throw new FS.ErrnoError(28); A.seekable && 1024 & A.flags && FS.llseek(A, 0, 2); var o = void 0 !== e; if (o) { if (!A.seekable) throw new FS.ErrnoError(70) } else e = A.position; var a = A.stream_ops.write(A, r, v, t, e, n); return o || (A.position += a), a }, mmap(A, r, v, t, e) { if (2 & t && !(2 & e) && 2 != (2097155 & A.flags)) throw new FS.ErrnoError(2); if (1 == (2097155 & A.flags)) throw new FS.ErrnoError(2); if (!A.stream_ops.mmap) throw new FS.ErrnoError(43); if (!r) throw new FS.ErrnoError(28); return A.stream_ops.mmap(A, r, v, t, e) }, msync: (A, r, v, t, e) => A.stream_ops.msync ? A.stream_ops.msync(A, r, v, t, e) : 0, ioctl(A, r, v) { if (!A.stream_ops.ioctl) throw new FS.ErrnoError(59); return A.stream_ops.ioctl(A, r, v) }, readFile(A, r = {}) { r.flags ??= 0, r.encoding ??= "binary", "utf8" !== r.encoding && "binary" !== r.encoding && abort(`Invalid encoding type "${r.encoding}"`); var v = FS.open(A, r.flags), t = FS.stat(A).size, e = new Uint8Array(t); return FS.read(v, e, 0, t, 0), "utf8" === r.encoding && (e = UTF8ArrayToString(e)), FS.close(v), e }, writeFile(A, r, v = {}) { v.flags ??= 577; var t = FS.open(A, v.flags, v.mode); r = FS_fileDataToTypedArray(r), FS.write(t, r, 0, r.byteLength, void 0, v.canOwn), FS.close(t) }, cwd: () => FS.currentPath, chdir(A) { var r = FS.lookupPath(A, { follow: !0 }); if (null === r.node) throw new FS.ErrnoError(44); if (!FS.isDir(r.node.mode)) throw new FS.ErrnoError(54); var v = FS.nodePermissions(r.node, "x"); if (v) throw new FS.ErrnoError(v); FS.currentPath = r.path }, createDefaultDirectories() { FS.mkdir("/tmp"), FS.mkdir("/home"), FS.mkdir("/home/web_user") }, createDefaultDevices() { FS.mkdir("/dev"), FS.registerDevice(FS.makedev(1, 3), { read: () => 0, write: (A, r, v, t) => t, llseek: () => 0 }), FS.mkdev("/dev/null", FS.makedev(1, 3)), TTY.register(FS.makedev(5, 0), TTY.default_tty_ops), TTY.register(FS.makedev(6, 0), TTY.default_tty1_ops), FS.mkdev("/dev/tty", FS.makedev(5, 0)), FS.mkdev("/dev/tty1", FS.makedev(6, 0)); var A = new Uint8Array(1024), r = 0, v = () => (r || (randomFill(A), r = A.byteLength), A[--r]); FS.createDevice("/dev", "random", v), FS.createDevice("/dev", "urandom", v), FS.mkdir("/dev/shm"), FS.mkdir("/dev/shm/tmp") }, createSpecialDirectories() { FS.mkdir("/proc"); var A = FS.mkdir("/proc/self"); FS.mkdir("/proc/self/fd"), FS.mount({ mount() { var r = FS.createNode(A, "fd", 16895, 73); return r.stream_ops = { llseek: MEMFS.stream_ops.llseek }, r.node_ops = { lookup(A, r) { var v = +r, t = FS.getStreamChecked(v), e = { parent: null, mount: { mountpoint: "fake" }, node_ops: { readlink: () => t.path }, id: v + 1 }; return e.parent = e, e }, readdir: () => Array.from(FS.streams.entries()).filter(([A, r]) => r).map(([A, r]) => A.toString()) }, r } }, {}, "/proc/self/fd") }, createStandardStreams(A, r, v) { A ? FS.createDevice("/dev", "stdin", A) : FS.symlink("/dev/tty", "/dev/stdin"), r ? FS.createDevice("/dev", "stdout", null, r) : FS.symlink("/dev/tty", "/dev/stdout"), v ? FS.createDevice("/dev", "stderr", null, v) : FS.symlink("/dev/tty1", "/dev/stderr"), FS.open("/dev/stdin", 0), FS.open("/dev/stdout", 1), FS.open("/dev/stderr", 1) }, staticInit() { FS.nameTable.length = 4096, FS.mount(MEMFS, {}, "/"), FS.createDefaultDirectories(), FS.createDefaultDevices(), FS.createSpecialDirectories() }, init(A, r, v) { FS.initialized = !0, A ??= Module.stdin, r ??= Module.stdout, v ??= Module.stderr, FS.createStandardStreams(A, r, v) }, quit() { for (var A of (FS.initialized = !1, _fflush(0), FS.streams)) A && FS.close(A) }, analyzePath(A, r = !1) { try { var v = FS.lookupPath(A, { follow: !r }); A = v.path } catch (A) { } var t = { isRoot: !1, exists: !1, error: 0, name: null, path: null, object: null, parentExists: !1, parentPath: null, parentObject: null }; try { v = FS.lookupPath(A, { parent: !0 }), t.parentExists = !0, t.parentPath = v.path, t.parentObject = v.node, t.name = PATH.basename(A), v = FS.lookupPath(A, { follow: !r }), t.exists = !0, t.path = v.path, t.object = v.node, t.name = v.node.name, t.isRoot = "/" === v.path } catch (A) { t.error = A.errno } return t }, createPath(A, r, v, t) { A = "string" == typeof A ? A : FS.getPath(A); for (var e = r.split("/").reverse(); e.length;) { var n = e.pop(); if (n) { var o = PATH.join2(A, n); try { FS.mkdir(o) } catch (A) { if (20 != A.errno) throw A } A = o } } return o }, createFile(A, r, v, t, e) { var n = PATH.join2("string" == typeof A ? A : FS.getPath(A), r), o = FS_getMode(t, e); return FS.create(n, o) }, createDataFile(A, r, v, t, e, n) { var o = r; A && (A = "string" == typeof A ? A : FS.getPath(A), o = r ? PATH.join2(A, r) : A); var a = FS_getMode(t, e), E = FS.create(o, a); if (v) { v = FS_fileDataToTypedArray(v), FS.chmod(E, 146 | a); var F = FS.open(E, 577); FS.write(F, v, 0, v.length, 0, n), FS.close(F), FS.chmod(E, a) } }, createDevice(A, r, v, t) { var e = PATH.join2("string" == typeof A ? A : FS.getPath(A), r), n = FS_getMode(!!v, !!t); FS.createDevice.major ??= 64; var o = FS.makedev(FS.createDevice.major++, 0); return FS.registerDevice(o, { open(A) { A.seekable = !1 }, close(A) { t?.buffer?.length && t(10) }, read(A, r, t, e, n) { for (var o = 0, a = 0; a < e; a++) { var E; try { E = v() } catch (A) { throw new FS.ErrnoError(29) } if (void 0 === E && !o) throw new FS.ErrnoError(6); if (null == E) break; o++, r[t + a] = E } return o && (A.node.atime = Date.now()), o }, write(A, r, v, e, n) { for (var o = 0; o < e; o++)try { t(r[v + o]) } catch (A) { throw new FS.ErrnoError(29) } return e && (A.node.mtime = A.node.ctime = Date.now()), o } }), FS.mkdev(e, n, o) }, forceLoadFile(A) { if (A.isDevice || A.isFolder || A.link || A.contents) return !0; if (globalThis.XMLHttpRequest) abort("Lazy loading should have been performed (contents set) in createLazyFile, but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread."); else try { A.contents = readBinary(A.url) } catch (A) { throw new FS.ErrnoError(29) } }, createLazyFile(A, r, v, t, e) { class n { lengthKnown = !1; chunks = []; get(A) { if (!(A > this.length - 1 || A < 0)) { var r = A % this.chunkSize, v = A / this.chunkSize | 0; return this.getter(v)[r] } } setDataGetter(A) { this.getter = A } cacheLength() { var A = new XMLHttpRequest; A.open("HEAD", v, !1), A.send(null), A.status >= 200 && A.status < 300 || 304 === A.status || abort(`Couldn't load ${v}. Status: ${A.status}`); var r, t = Number(A.getResponseHeader("Content-length")), e = (r = A.getResponseHeader("Accept-Ranges")) && "bytes" === r, n = (r = A.getResponseHeader("Content-Encoding")) && "gzip" === r, o = 1048576; e || (o = t); var a = this; a.setDataGetter(A => { var r = A * o, e = (A + 1) * o - 1; return e = Math.min(e, t - 1), void 0 === a.chunks[A] && (a.chunks[A] = ((A, r) => { A > r && abort(`invalid range (${A}, ${r}) or no bytes requested!`), r > t - 1 && abort(`only ${t} bytes available! programmer error!`); var e = new XMLHttpRequest; return e.open("GET", v, !1), t !== o && e.setRequestHeader("Range", `bytes=${A}-${r}`), e.responseType = "arraybuffer", e.overrideMimeType && e.overrideMimeType("text/plain; charset=x-user-defined"), e.send(null), e.status >= 200 && e.status < 300 || 304 === e.status || abort(`Couldn't load ${v}. Status: ${e.status}`), void 0 !== e.response ? new Uint8Array(e.response || []) : intArrayFromString(e.responseText ?? "", !0) })(r, e)), void 0 === a.chunks[A] && abort("doXHR failed!"), a.chunks[A] }), !n && t || (o = t = 1, t = this.getter(0).length, o = t, out("LazyFiles on gzip forces download of the whole file when length is accessed")), this._length = t, this._chunkSize = o, this.lengthKnown = !0 } get length() { return this.lengthKnown || this.cacheLength(), this._length } get chunkSize() { return this.lengthKnown || this.cacheLength(), this._chunkSize } } if (globalThis.XMLHttpRequest) { ENVIRONMENT_IS_WORKER || abort("Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc"); var o = { isDevice: !1, contents: new n } } else o = { isDevice: !1, url: v }; var a = FS.createFile(A, r, o, t, e); o.contents ? a.contents = o.contents : o.url && (a.contents = null, a.url = o.url), Object.defineProperties(a, { usedBytes: { get: function () { return this.contents.length } } }); var E = {}; for (const [A, r] of Object.entries(a.stream_ops)) E[A] = (...A) => (FS.forceLoadFile(a), r(...A)); function F(A, r, v, t, e) { var n = A.node.contents; if (e >= n.length) return 0; var o = Math.min(n.length - e, t); if (n.slice) for (var a = 0; a < o; a++)r[v + a] = n[e + a]; else for (a = 0; a < o; a++)r[v + a] = n.get(e + a); return o } return E.read = (A, r, v, t, e) => (FS.forceLoadFile(a), F(A, r, v, t, e)), E.mmap = (A, r, v) => { FS.forceLoadFile(a); var t = mmapAlloc(); if (!t) throw new FS.ErrnoError(48); return F(A, HEAP8, t, r, v), { ptr: t, allocated: !0 } }, a.stream_ops = E, a } }, UTF8ToString_cache = {}, UTF8ToString = (A, r, v) => { var t = null == r && A >= 1024 && A < 7356; if (t) { var e = UTF8ToString_cache[A]; if (null != e) return e } return e = A ? UTF8ArrayToString(HEAPU8, A, r, v) : "", t && (UTF8ToString_cache[A] = e), e }, SYSCALLS = { currentUmask: 18, calculateAt(A, r, v = !1) { if (PATH.isAbs(r)) return r; var t; -100 === A ? t = FS.cwd() : t = SYSCALLS.getStreamFromFD(A).path; if (0 == r.length) { if (!v) throw new FS.ErrnoError(44); return t } return t + "/" + r }, writeStat(A, r) { HEAPU32[A >> 2] = r.dev, HEAPU32[A + 4 >> 2] = r.mode, HEAPU32[A + 8 >> 2] = r.nlink, HEAPU32[A + 12 >> 2] = r.uid, HEAPU32[A + 16 >> 2] = r.gid, HEAPU32[A + 20 >> 2] = r.rdev, HEAP64[A + 24 >> 3] = BigInt(r.size), HEAP32[A + 32 >> 2] = 4096, HEAP32[A + 36 >> 2] = r.blocks; var v = r.atime.getTime(), t = r.mtime.getTime(), e = r.ctime.getTime(); return HEAP64[A + 40 >> 3] = BigInt(Math.floor(v / 1e3)), HEAPU32[A + 48 >> 2] = v % 1e3 * 1e3 * 1e3, HEAP64[A + 56 >> 3] = BigInt(Math.floor(t / 1e3)), HEAPU32[A + 64 >> 2] = t % 1e3 * 1e3 * 1e3, HEAP64[A + 72 >> 3] = BigInt(Math.floor(e / 1e3)), HEAPU32[A + 80 >> 2] = e % 1e3 * 1e3 * 1e3, HEAP64[A + 88 >> 3] = BigInt(r.ino), 0 }, writeStatFs(A, r) { HEAPU32[A + 4 >> 2] = r.bsize, HEAPU32[A + 60 >> 2] = r.bsize, HEAP64[A + 8 >> 3] = BigInt(r.blocks), HEAP64[A + 16 >> 3] = BigInt(r.bfree), HEAP64[A + 24 >> 3] = BigInt(r.bavail), HEAP64[A + 32 >> 3] = BigInt(r.files), HEAP64[A + 40 >> 3] = BigInt(r.ffree), HEAPU32[A + 48 >> 2] = r.fsid, HEAPU32[A + 64 >> 2] = r.flags, HEAPU32[A + 56 >> 2] = r.namelen }, doMsync(A, r, v, t, e) { if (!FS.isFile(r.node.mode)) throw new FS.ErrnoError(43); if (2 & t) return 0; var n = HEAPU8.subarray(A, A + v); FS.msync(r, n, e, v, t) }, getStreamFromFD: A => FS.getStreamChecked(A), varargs: void 0, getStr: A => UTF8ToString(A) }, syscallGetVarargI = () => { var A = HEAP32[+SYSCALLS.varargs >> 2]; return SYSCALLS.varargs += 4, A }, bigintToI53Checked = A => A < -9007199254740992 || A > 9007199254740992 ? NaN : Number(A), checkWasiClock = A => A >= 0 && A <= 3, _emscripten_date_now = () => Date.now(), _emscripten_get_now = () => performance.now(), alignMemory = (A, r) => Math.ceil(A / r) * r, getHeapMax = () => 2147483648, growMemory = A => { var r = (A - wasmMemory.buffer.byteLength + 65535) / 65536 | 0; try { return wasmMemory.grow(r), updateMemoryViews(), 1 } catch (A) { } }, runtimeKeepaliveCounter = 0, keepRuntimeAlive = () => noExitRuntime || runtimeKeepaliveCounter > 0, _proc_exit = A => { EXITSTATUS = A, keepRuntimeAlive() || (Module.onExit?.(A), ABORT = !0), quit_(A, new ExitStatus(A)) }, exitJS = A => { EXITSTATUS = A, keepRuntimeAlive() || exitRuntime(), _proc_exit(A) }, doReadv = (A, r, v, t) => { for (var e = 0, n = 0; n < v; n++) { var o = HEAPU32[r >> 2], a = HEAPU32[r + 4 >> 2]; r += 8; try { var E = FS.read(A, HEAP8, o, a, t) } catch (A) { if (e > 0 && A instanceof FS.ErrnoError && (6 == A.errno || 6 == A.errno)) break; throw A } if (E < 0) return -1; if (e += E, E < a) break; void 0 !== t && (t += E) } return e }, doWritev = (A, r, v, t) => { if (1 == v) return FS.write(A, HEAP8, HEAPU32[r >> 2], HEAPU32[r + 4 >> 2], t); for (var e = 0, n = 0, o = r; n < v; n++, o += 8)e += HEAPU32[o + 4 >> 2]; var a = new Uint8Array(e), E = 0; for (n = 0; n < v; n++, r += 8) { var F = HEAPU32[r >> 2], f = HEAPU32[r + 4 >> 2]; a.set(HEAPU8.subarray(F, F + f), E), E += f } return FS.write(A, a, 0, e, t) }, handleException = A => { if (A instanceof ExitStatus || "unwind" == A) return EXITSTATUS; quit_(1, A) }, maybeExit = () => { if (!runtimeExited && !keepRuntimeAlive()) try { _exit(EXITSTATUS) } catch (A) { handleException(A) } }, callUserCallback = (A, ...r) => { if (!runtimeExited && !ABORT) try { return A(...r) } catch (A) { handleException(A) } finally { maybeExit() } }, runAndAbortIfError = A => { try { return A() } catch (A) { abort(A) } }, runtimeKeepalivePop = () => { runtimeKeepaliveCounter -= 1 }, runtimeKeepalivePush = () => { runtimeKeepaliveCounter += 1 }, Asyncify = { instrumentWasmImports(A) { var r = /^(invoke_.*|__asyncjs__.*)$/; for (let [v, t] of Object.entries(A)) "function" == typeof t && (t.isAsync || r.test(v)) }, instrumentFunction(A) { var r = (...r) => { Asyncify.exportCallStack.push(A); try { return A(...r) } finally { ABORT || (Asyncify.exportCallStack.pop(), Asyncify.maybeStopUnwind()) } }; return Asyncify.funcWrappers.set(A, r), r }, instrumentWasmExports(A) { var r = {}; for (let [t, e] of Object.entries(A)) if ("function" == typeof e) { var v = Asyncify.instrumentFunction(e); r[t] = v } else r[t] = e; return r }, State: { Normal: 0, Unwinding: 1, Rewinding: 2, Disabled: 3 }, state: 0, currData: null, handleSleepReturnValue: 0, exportCallStack: [], callstackFuncToId: new Map, callStackIdToFunc: new Map, funcWrappers: new Map, callStackId: 0, asyncPromiseHandlers: null, sleepCallbacks: [], getCallStackId(A) { if (!Asyncify.callstackFuncToId.has(A)) { var r = Asyncify.callStackId++; Asyncify.callstackFuncToId.set(A, r), Asyncify.callStackIdToFunc.set(r, A) } return Asyncify.callstackFuncToId.get(A) }, maybeStopUnwind() { Asyncify.currData && Asyncify.state === Asyncify.State.Unwinding && !Asyncify.exportCallStack.length && (Asyncify.state = Asyncify.State.Normal, runtimeKeepalivePush(), runAndAbortIfError(_asyncify_stop_unwind), "undefined" != typeof Fibers && Fibers.trampoline()) }, whenDone: () => new Promise((A, r) => { Asyncify.asyncPromiseHandlers = { resolve: A, reject: r } }), allocateData() { var A = _malloc(4108); return Asyncify.setDataHeader(A, A + 12, 4096), Asyncify.setDataRewindFunc(A), A }, setDataHeader(A, r, v) { HEAPU32[A >> 2] = r, HEAPU32[A + 4 >> 2] = r + v }, setDataRewindFunc(A) { var r = Asyncify.exportCallStack[0], v = Asyncify.getCallStackId(r); HEAP32[A + 8 >> 2] = v }, getDataRewindFunc(A) { var r = HEAP32[A + 8 >> 2]; return Asyncify.callStackIdToFunc.get(r) }, doRewind(A) { var r = Asyncify.getDataRewindFunc(A), v = Asyncify.funcWrappers.get(r); return runtimeKeepalivePop(), callUserCallback(v) }, handleSleep(A) { if (!ABORT) { if (Asyncify.state === Asyncify.State.Normal) { var r = !1, v = !1; A((A = 0) => { if (!ABORT && (Asyncify.handleSleepReturnValue = A, r = !0, v)) { Asyncify.state = Asyncify.State.Rewinding, runAndAbortIfError(() => _asyncify_start_rewind(Asyncify.currData)), "undefined" != typeof MainLoop && MainLoop.func && MainLoop.resume(); var t, e = !1; try { t = Asyncify.doRewind(Asyncify.currData) } catch (A) { t = A, e = !0 } var n = !1; if (!Asyncify.currData) { var o = Asyncify.asyncPromiseHandlers; o && (Asyncify.asyncPromiseHandlers = null, (e ? o.reject : o.resolve)(t), n = !0) } if (e && !n) throw t } }), v = !0, r || (Asyncify.state = Asyncify.State.Unwinding, Asyncify.currData = Asyncify.allocateData(), "undefined" != typeof MainLoop && MainLoop.func && MainLoop.pause(), runAndAbortIfError(() => _asyncify_start_unwind(Asyncify.currData))) } else if (Asyncify.state === Asyncify.State.Rewinding) for (var t of (Asyncify.state = Asyncify.State.Normal, runAndAbortIfError(_asyncify_stop_rewind), _free(Asyncify.currData), Asyncify.currData = null, Asyncify.sleepCallbacks)) callUserCallback(t); else abort(`invalid state: ${Asyncify.state}`); return Asyncify.handleSleepReturnValue } }, handleAsync: A => Asyncify.handleSleep(async r => { r(await A()) }) }, stringToUTF8 = (A, r, v) => stringToUTF8Array(A, HEAPU8, r, v), syscallGetVarargP = syscallGetVarargI, _exit = exitJS; FS.createPreloadedFile = (A, r, v, t, e, n, o, a, E, F) => { FS_preloadFile(A, r, v, t, e, a, E, F).then(n).catch(o) }, FS.preloadFile = FS_preloadFile, FS.staticInit(), Module.noExitRuntime && (noExitRuntime = Module.noExitRuntime), Module.print && (out = Module.print), Module.printErr && (err = Module.printErr), Module.arguments && Module.arguments, Module.thisProgram && Module.thisProgram; var _fflush, _free, _malloc, _main, ___funcs_on_exit, _asyncify_start_unwind, _asyncify_stop_unwind, _asyncify_start_rewind, _asyncify_stop_rewind, wasmMemory, preInit = Module.preInit; if (preInit) for ("function" == typeof preInit && (Module.preInit = preInit = [preInit]); preInit.length > 0;)preInit.shift()(); function assignWasmExports(A) { _fflush = A.fflush, _free = A.free, _malloc = A.malloc, _main = Module._main = A.main, ___funcs_on_exit = A.__funcs_on_exit, A.setThrew, A._emscripten_stack_restore, A._emscripten_stack_alloc, A.emscripten_stack_get_current, dynCalls.jiji = A.dynCall_jiji, dynCalls.iiii = A.dynCall_iiii, dynCalls.ii = A.dynCall_ii, dynCalls.iidiiiii = A.dynCall_iidiiiii, _asyncify_start_unwind = A.asyncify_start_unwind, _asyncify_stop_unwind = A.asyncify_stop_unwind, _asyncify_start_rewind = A.asyncify_start_rewind, _asyncify_stop_rewind = A.asyncify_stop_rewind, wasmMemory = A.memory, A.__indirect_function_table } Module.addRunDependency = addRunDependency, Module.removeRunDependency = removeRunDependency, Module.stringToNewUTF8 = A => { var r = lengthBytesUTF8(A) + 1, v = _malloc(r); return v && stringToUTF8(A, v, r), v }, Module.FS_preloadFile = FS_preloadFile, Module.FS_unlink = (...A) => FS.unlink(...A), Module.FS_createPath = (...A) => FS.createPath(...A), Module.FS_createDevice = (...A) => FS.createDevice(...A), Module.FS = FS, Module.FS_createDataFile = FS_createDataFile, Module.FS_createLazyFile = (...A) => FS.createLazyFile(...A); var wasmExports, wasmImports = { __asyncjs__js_read_line: function () { return Asyncify.handleAsync(async () => { const A = await globalThis.__pbReadLine(); return Module.stringToNewUTF8(A) }) }, __syscall_fcntl64: function (A, r, v) { SYSCALLS.varargs = v; try { var t = SYSCALLS.getStreamFromFD(A); switch (r) { case 0: var e = syscallGetVarargI(); if (e < 0) return -28; for (; FS.streams[e];)e++; return FS.dupStream(t, e).fd; case 1: case 2: case 13: case 14: return 0; case 3: return t.flags; case 4: return e = syscallGetVarargI(), t.flags = -289793 & t.flags | 289792 & e, 0; case 12: return e = syscallGetVarargP(), HEAP16[e + 0 >> 1] = 2, 0 }return -28 } catch (A) { if (void 0 === FS || "ErrnoError" !== A.name) throw A; return -A.errno } }, __syscall_ioctl: function (A, r, v) { SYSCALLS.varargs = v; try { var t = SYSCALLS.getStreamFromFD(A); switch (r) { case 21509: case 21510: case 21511: case 21512: case 21524: case 21515: return t.tty ? 0 : -59; case 21505: if (!t.tty) return -59; if (t.tty.ops.ioctl_tcgets) { var e = t.tty.ops.ioctl_tcgets(t), n = syscallGetVarargP(); HEAP32[n >> 2] = e.c_iflag || 0, HEAP32[n + 4 >> 2] = e.c_oflag || 0, HEAP32[n + 8 >> 2] = e.c_cflag || 0, HEAP32[n + 12 >> 2] = e.c_lflag || 0; for (var o = 0; o < 32; o++)HEAP8[n + o + 17] = e.c_cc[o] || 0; return 0 } return 0; case 21506: case 21507: case 21508: if (!t.tty) return -59; if (t.tty.ops.ioctl_tcsets) { n = syscallGetVarargP(); var a = HEAP32[n >> 2], E = HEAP32[n + 4 >> 2], F = HEAP32[n + 8 >> 2], f = HEAP32[n + 12 >> 2], s = []; for (o = 0; o < 32; o++)s.push(HEAP8[n + o + 17]); return t.tty.ops.ioctl_tcsets(t.tty, r, { c_iflag: a, c_oflag: E, c_cflag: F, c_lflag: f, c_cc: s }) } return 0; case 21519: return t.tty ? (n = syscallGetVarargP(), HEAP32[n >> 2] = 0, 0) : -59; case 21520: return t.tty ? -28 : -59; case 21537: case 21531: return n = syscallGetVarargP(), FS.ioctl(t, r, n); case 21523: if (!t.tty) return -59; if (t.tty.ops.ioctl_tiocgwinsz) { var i = t.tty.ops.ioctl_tiocgwinsz(t.tty); n = syscallGetVarargP(), HEAP16[n >> 1] = i[0], HEAP16[n + 2 >> 1] = i[1] } return 0; default: return -28 } } catch (A) { if (void 0 === FS || "ErrnoError" !== A.name) throw A; return -A.errno } }, __syscall_openat: function (A, r, v, t) { SYSCALLS.varargs = t; try { r = SYSCALLS.getStr(r), r = SYSCALLS.calculateAt(A, r); var e = t ? syscallGetVarargI() : 0; return 64 & v && (e &= ~SYSCALLS.currentUmask), FS.open(r, v, e).fd } catch (A) { if (void 0 === FS || "ErrnoError" !== A.name) throw A; return -A.errno } }, clock_time_get: function (A, r, v) { if (r = bigintToI53Checked(r), !checkWasiClock(A)) return 28; var t; t = 0 === A ? _emscripten_date_now() : _emscripten_get_now(); var e = Math.round(1e6 * t); return HEAP64[v >> 3] = BigInt(e), 0 }, emscripten_resize_heap: A => { var r = HEAPU8.length; A >>>= 0; var v = getHeapMax(); if (A > v) return !1; for (var t = 1; t <= 4; t *= 2) { var e = r * (1 + .2 / t); e = Math.min(e, A + 100663296); var n = Math.min(v, alignMemory(Math.max(A, e), 65536)); if (growMemory(n)) return !0 } return !1 }, exit: _exit, fd_close: function (A) { try { var r = SYSCALLS.getStreamFromFD(A); return FS.close(r), 0 } catch (A) { if (void 0 === FS || "ErrnoError" !== A.name) throw A; return A.errno } }, fd_read: function (A, r, v, t) { try { var e = SYSCALLS.getStreamFromFD(A), n = doReadv(e, r, v); return HEAPU32[t >> 2] = n, 0 } catch (A) { if (void 0 === FS || "ErrnoError" !== A.name) throw A; return A.errno } }, fd_seek: function (A, r, v, t) { r = bigintToI53Checked(r); try { if (isNaN(r)) return 22; var e = SYSCALLS.getStreamFromFD(A); return FS.llseek(e, r, v), HEAP64[t >> 3] = BigInt(e.position), e.getdents && !r && 0 === v && (e.getdents = null), 0 } catch (A) { if (void 0 === FS || "ErrnoError" !== A.name) throw A; return A.errno } }, fd_write: function (A, r, v, t) { try { var e = SYSCALLS.getStreamFromFD(A), n = doWritev(e, r, v); return HEAPU32[t >> 2] = n, 0 } catch (A) { if (void 0 === FS || "ErrnoError" !== A.name) throw A; return A.errno } } }; function callMain() { var A = _main; try { var r = A(0, 0); return exitJS(r), r } catch (A) { return handleException(A) } } async function run() { preRun(), runDependencies && await resolveRunDependencies(); var A = Module.setStatus; (A && (A("Running..."), await new Promise(A => setTimeout(A, 1)), setTimeout(A, 1, "")), ABORT) || (initRuntime(), Module.onRuntimeInitialized?.(), Module.noInitialRun || !1 || callMain(), postRun()) } (async function () { function A(A) { return wasmExports = A.exports, assignWasmExports(wasmExports = Asyncify.instrumentWasmExports(wasmExports)), updateMemoryViews(), wasmExports } var r = getWasmImports(), v = Module.instantiateWasm; if (v) return new Promise(t => { v(r, (r, v) => { t(A(r)) }) }); wasmBinaryFile ??= findWasmBinary(); var t = await instantiateAsync(0, wasmBinaryFile, r); return t.module, A(t.instance) })().then(() => run())</script>
     </body>
 

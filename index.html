@@ -4,84 +4,299 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a1628">
+  <meta name="theme-color" content="#f8fafd" id="themeColorMeta">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Phonebook — Algorithm-Based Contact Management System</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Phonebook — Made by Samiul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <header>
-    <div class="logo">📞</div>
-    <div>
-      <h1>Phonebook</h1>
-      <p>Algorithm-Based Contact Management System</p>
-    </div>
-    <div class="spacer"></div>
-    <div class="credit">Built by<br><b>Md. Samiul Islam</b></div>
-    <button class="primary" id="addBtn">＋ Add Contact</button>
-  </header>
+  <div class="app-shell" id="appShell">
+    <!-- Top App Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="menuBtn" title="Main menu" aria-label="Main menu">
+          <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+        <div class="brand" id="brandHome" role="button" tabindex="0" title="Go to Contacts">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="20" fill="#1a73e8"/>
+              <circle cx="20" cy="15.5" r="5.5" fill="#fff"/>
+              <path d="M20 23c-5.4 0-10 2.5-10 5.8V31c2.7 2.4 6.2 3.8 10 3.8s7.3-1.4 10-3.8v-2.2c0-3.3-4.6-5.8-10-5.8z" fill="#fff" opacity=".95"/>
+            </svg>
+          </div>
+          <span class="brand-title">Contacts</span>
+        </div>
+      </div>
 
-  <div class="layout">
-    <nav id="nav"></nav>
-    <main>
-      <div class="toolbar" id="toolbar">
-        <input class="search" id="search" type="search" placeholder="Search name, phone, email…">
-        <select id="searchMode" title="Search mode">
-          <option value="all">🔍 All fields</option>
-          <option value="trie">🌳 Name prefix (Trie) + fuzzy</option>
-          <option value="hash">⚡ Phone exact (Hash)</option>
-          <option value="kmp">🧩 Substring / last-4 (KMP)</option>
-        </select>
-        <select id="categoryFilter" title="Category"></select>
-        <select id="sortSel" title="Sort">
-          <option value="az">Sort A–Z</option>
-          <option value="za">Sort Z–A</option>
-          <option value="calls">Most called</option>
-          <option value="recent">Recently added</option>
+      <div class="search-wrap" id="searchWrap">
+        <button class="icon-btn search-icon" id="searchIconBtn" title="Search" aria-label="Search">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </button>
+        <input class="search-input" id="search" type="search" autocomplete="off" placeholder="Search contacts">
+        <button class="icon-btn search-clear" id="searchClearBtn" title="Clear search" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+        <select class="search-mode-select" id="searchMode" title="Search algorithm mode" aria-label="Search algorithm mode">
+          <option value="all">All fields</option>
+          <option value="trie">Trie + Fuzzy</option>
+          <option value="hash">Hash exact</option>
+          <option value="kmp">KMP substr</option>
         </select>
       </div>
-      <div id="view"></div>
-    </main>
+
+      <div class="topbar-right">
+        <button class="icon-btn" id="dialpadBtn" title="Open Dialpad" aria-label="Open Dialpad">
+          <svg viewBox="0 0 24 24"><path d="M12 19c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM6 1c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12-8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-6 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="Switch theme" aria-label="Switch theme">
+          <svg viewBox="0 0 24 24" id="themeIcon"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+        </button>
+        <button class="profile-btn" id="profileBtn" title="Project info" aria-label="Project info">SI</button>
+      </div>
+    </header>
+
+    <!-- Profile / Project Info Popover -->
+    <div class="profile-popover" id="profilePopover" hidden>
+      <div class="pp-head">
+        <div class="pp-avatar">SI</div>
+        <div>
+          <div class="pp-name">Md. Samiul Islam</div>
+          <div class="pp-sub">CSE, Daffodil International University</div>
+        </div>
+      </div>
+      <div class="pp-divider"></div>
+      <div class="pp-title">Algorithms &amp; Data Structures</div>
+      <div class="pp-chips">
+        <span class="algo-chip">Trie</span>
+        <span class="algo-chip">Hash Table</span>
+        <span class="algo-chip">KMP</span>
+        <span class="algo-chip">Levenshtein DP</span>
+        <span class="algo-chip">Merge Sort</span>
+        <span class="algo-chip">Max-Heap</span>
+        <span class="algo-chip">LRU Cache</span>
+        <span class="algo-chip">Stack Undo</span>
+      </div>
+      <div class="pp-divider"></div>
+      <div class="pp-actions">
+        <button class="text-btn" id="ppBenchBtn">Open Benchmark</button>
+        <button class="text-btn" id="ppToolsBtn">Merge &amp; Fix</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <!-- Backdrop for mobile drawer -->
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+      <!-- Left Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar">
+        <button class="create-fab" id="addBtn">
+          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          <span>Create contact</span>
+        </button>
+
+        <nav class="side-nav" id="nav" aria-label="Contacts navigation"></nav>
+
+        <div class="sidebar-footer">
+          <div>Phonebook · Algorithms Lab</div>
+          <div>by <b>Md. Samiul Islam</b></div>
+        </div>
+      </aside>
+
+      <!-- Main Rounded Sheet -->
+      <main class="main-sheet">
+        <div class="sheet-toolbar" id="toolbar">
+          <div class="sheet-heading">
+            <h1 id="viewTitle">Contacts</h1>
+            <span class="count-pill" id="viewCount"></span>
+          </div>
+          <div class="toolbar-controls">
+            <select class="chip-select" id="categoryFilter" title="Filter by label" aria-label="Filter by label"></select>
+            <select class="chip-select" id="sortSel" title="Sort contacts" aria-label="Sort contacts">
+              <option value="az">Sort: A–Z</option>
+              <option value="za">Sort: Z–A</option>
+              <option value="calls">Most called</option>
+              <option value="recent">Recently added</option>
+            </select>
+            <div class="view-toggle" role="group" aria-label="View layout">
+              <button class="vt-btn active" id="viewListBtn" title="List view" aria-label="List view">
+                <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+              </button>
+              <button class="vt-btn" id="viewGridBtn" title="Grid view" aria-label="Grid view">
+                <svg viewBox="0 0 24 24"><path d="M4 11h5V5H4v6zm0 7h5v-6H4v6zm6 0h5v-6h-5v6zm6 0h5v-6h-5v6zm-6-7h5V5h-5v6zm6-6v6h5V5h-5z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="search-status" id="searchStatus" hidden></div>
+
+        <div id="view"></div>
+      </main>
+    </div>
+
+    <!-- Mobile Floating Action Button -->
+    <button class="mobile-fab" id="mobileAddBtn" title="Create contact" aria-label="Create contact">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    </button>
+
+    <!-- Mobile Bottom Navigation (Google Phone / Contacts style) -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation">
+      <button class="bn-item" data-view="favorites">
+        <span class="bn-pill"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+        <span>Favorites</span>
+      </button>
+      <button class="bn-item" data-view="recentCalls">
+        <span class="bn-pill"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></span>
+        <span>Recents</span>
+      </button>
+      <button class="bn-item active" data-view="contacts">
+        <span class="bn-pill"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
+        <span>Contacts</span>
+      </button>
+      <button class="bn-item" id="bnKeypadBtn">
+        <span class="bn-pill"><svg viewBox="0 0 24 24"><path d="M12 19c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM6 1c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12-8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-6 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span>
+        <span>Keypad</span>
+      </button>
+    </nav>
   </div>
 
-  <footer>Phonebook · Trie · Hash Table · KMP · Levenshtein · Merge Sort · Max-Heap · LRU<br>by <b>Md. Samiul Islam</b>
-    · CSE, Daffodil International University</footer>
-
-  <div class="modal-bg" id="modalBg">
+  <!-- Create / Edit Contact Modal -->
+  <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <h2 id="modalTitle">Add Contact</h2>
-      <form class="form" id="contactForm">
-        <label class="full">Name *<input id="f_name" required placeholder="Full name"></label>
-        <label>Phone *<input id="f_phone" required placeholder="01XXXXXXXXX" inputmode="tel"></label>
-        <label>Email<input id="f_email" type="email" placeholder="name@example.com"></label>
-        <label class="full">Address<input id="f_address" placeholder="Address"></label>
-        <label>Category
-          <select id="f_category">
-            <option>University</option>
-            <option>Friends</option>
-            <option>Family</option>
-            <option>Work</option>
-            <option>Emergency</option>
-            <option>Other</option>
-          </select>
-        </label>
-        <label>Birthday<input id="f_birthday" placeholder="DD-MM-YYYY"></label>
-        <label class="check"><input type="checkbox" id="f_favorite"> ⭐ Favorite</label>
-        <label class="check"><input type="checkbox" id="f_emergency"> 🚨 Emergency</label>
-        <div class="foot full">
-          <button type="button" class="ghost" id="cancelBtn">Cancel</button>
-          <button type="submit" class="primary" id="saveBtn">Save Contact</button>
+      <div class="modal-head">
+        <button type="button" class="icon-btn" id="cancelIconBtn" title="Close" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+        <h2 id="modalTitle">Create contact</h2>
+        <button type="submit" form="contactForm" class="btn-filled" id="saveBtn">Save</button>
+      </div>
+
+      <div class="modal-avatar-area">
+        <div class="modal-avatar" id="modalAvatarPreview">+</div>
+      </div>
+
+      <form class="m3-form" id="contactForm">
+        <div class="field-row">
+          <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
+          <label class="m3-field">
+            <span>Full name *</span>
+            <input id="f_name" required placeholder="e.g. Samiul Islam">
+          </label>
+        </div>
+
+        <div class="field-row">
+          <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>
+          <label class="m3-field">
+            <span>Phone *</span>
+            <input id="f_phone" required placeholder="01XXXXXXXXX" inputmode="tel">
+          </label>
+        </div>
+
+        <div class="field-row">
+          <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+          <label class="m3-field">
+            <span>Email</span>
+            <input id="f_email" type="email" placeholder="name@example.com">
+          </label>
+        </div>
+
+        <div class="field-row">
+          <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span>
+          <label class="m3-field">
+            <span>Address</span>
+            <input id="f_address" placeholder="Street, city">
+          </label>
+        </div>
+
+        <div class="field-row two-col">
+          <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z"/></svg></span>
+          <label class="m3-field">
+            <span>Label</span>
+            <select id="f_category">
+              <option>University</option>
+              <option>Friends</option>
+              <option>Family</option>
+              <option>Work</option>
+              <option>Emergency</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label class="m3-field">
+            <span>Birthday</span>
+            <input id="f_birthday" placeholder="DD-MM-YYYY">
+          </label>
+        </div>
+
+        <div class="field-row toggle-chips">
+          <label class="toggle-chip">
+            <input type="checkbox" id="f_favorite">
+            <span>
+              <svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+              Favorite
+            </span>
+          </label>
+          <label class="toggle-chip emg-chip">
+            <input type="checkbox" id="f_emergency">
+            <span>
+              <svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z"/></svg>
+              Emergency
+            </span>
+          </label>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="text-btn" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-filled">Save contact</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="toast"><span id="toastMsg"></span><button id="toastBtn" style="display:none">Undo</button></div>
-  <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+  <!-- Contact Detail Slide-over / Modal (Google Contacts style) -->
+  <div class="modal-bg" id="detailBg" role="dialog" aria-modal="true" aria-label="Contact details">
+    <div class="detail-sheet" id="detailSheet"></div>
+  </div>
 
+  <!-- Google Phone Style Dialpad Modal -->
+  <div class="modal-bg" id="dialpadBg" role="dialog" aria-modal="true" aria-label="Phone keypad">
+    <div class="dialpad-modal">
+      <div class="dialpad-top">
+        <span class="dialpad-label">Keypad</span>
+        <button class="icon-btn" id="closeDialpadBtn" title="Close keypad" aria-label="Close keypad">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="dialpad-matches" id="dialMatches"></div>
+      <div class="dial-display-wrap">
+        <input class="dial-display" id="dialInput" type="tel" placeholder="Enter number" autocomplete="off">
+        <button class="icon-btn" id="dialBackspaceBtn" title="Backspace" aria-label="Backspace">
+          <svg viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg>
+        </button>
+      </div>
+      <div class="dial-grid" id="dialGrid"></div>
+      <div class="dial-actions">
+        <button class="dial-call-btn" id="dialCallBtn">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <span>Call</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Material 3 Snackbar / Toast -->
+  <div class="snackbar" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastBtn" hidden>Undo</button>
+  </div>
+
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
   <script src="script.js"></script>
 </body>
 
