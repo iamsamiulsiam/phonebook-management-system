@@ -1,498 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a1628">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Phonebook — Algorithm-Based Contact Management System</title>
-<style>
-:root{--bg:#0a1628;--bg2:#0e1e38;--card:#122544;--card2:#16305a;--line:#1e3a66;--txt:#e8f1ff;--mut:#93a9c9;--cyan:#22d3ee;--blue:#3b82f6;--gold:#fbbf24;--red:#f87171;--green:#34d399;--radius:16px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(160deg,var(--bg),#081020 70%);color:var(--txt);min-height:100vh}
-button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:.55rem .9rem;background:var(--card2);color:var(--txt);transition:.15s}
-button:hover{filter:brightness(1.25)}
-button.primary{background:linear-gradient(90deg,var(--blue),var(--cyan));color:#04121f;font-weight:700}
-button.danger{background:#3a1626;color:var(--red)}
-button.ghost{background:transparent;border:1px solid var(--line)}
-input,select,textarea{font:inherit;background:#0b1b33;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;width:100%}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
-header{position:sticky;top:0;z-index:20;background:rgba(10,22,40,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:.9rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-size:24px;flex:none}
-header h1{font-size:1.35rem;letter-spacing:.3px}
-header p{color:var(--mut);font-size:.82rem}
-header .spacer{flex:1}
-.credit{color:var(--mut);font-size:.8rem;text-align:right}
-.credit b{color:var(--cyan)}
-.layout{display:flex;gap:1rem;max-width:1280px;margin:0 auto;padding:1rem;align-items:flex-start}
-nav{width:215px;flex:none;display:flex;flex-direction:column;gap:.35rem;position:sticky;top:86px}
-nav button{text-align:left;background:transparent;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
-nav button.active{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
-nav .badge{background:#0b1b33;border:1px solid var(--line);border-radius:99px;padding:.05rem .5rem;font-size:.75rem;color:var(--cyan)}
-main{flex:1;min-width:0}
-.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
-.toolbar .search{flex:2;min-width:200px}
-.toolbar select{flex:1;min-width:140px;width:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:1rem}
-.card{background:linear-gradient(165deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:1rem;display:flex;flex-direction:column;gap:.45rem}
-.card .top{display:flex;gap:.8rem;align-items:center}
-.avatar{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:#04121f;background:linear-gradient(135deg,var(--cyan),var(--blue))}
-.card h3{font-size:1.05rem;line-height:1.25}
-.phone{color:var(--cyan);font-weight:700;letter-spacing:.4px}
-.meta{color:var(--mut);font-size:.86rem;word-break:break-word}
-.tags{display:flex;gap:.4rem;flex-wrap:wrap}
-.tag{font-size:.72rem;padding:.16rem .55rem;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
-.tag.fav{color:var(--gold);border-color:#5a4510}
-.tag.emg{color:var(--red);border-color:#5a1f2a}
-.tag.cat{color:var(--cyan)}
-.actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:auto;padding-top:.5rem}
-.actions button{padding:.45rem .65rem;font-size:.85rem}
-.actions .call{background:linear-gradient(90deg,#059669,var(--green));color:#04160d;font-weight:700}
-.empty{text-align:center;color:var(--mut);padding:3.5rem 1rem;border:1px dashed var(--line);border-radius:var(--radius)}
-.empty .big{font-size:2.6rem;margin-bottom:.5rem}
-.panel{background:linear-gradient(165deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;margin-bottom:1rem}
-.panel h2{font-size:1.1rem;margin-bottom:.8rem}
-.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem}
-.stat{background:#0b1b33;border:1px solid var(--line);border-radius:12px;padding:1rem;text-align:center}
-.stat .n{font-size:1.8rem;font-weight:800;color:var(--cyan)}
-.stat .l{color:var(--mut);font-size:.82rem}
-.bar-row{display:flex;align-items:center;gap:.7rem;margin:.45rem 0;font-size:.9rem}
-.bar-row .name{width:110px;color:var(--mut)}
-.bar{flex:1;height:12px;background:#0b1b33;border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:99px}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{text-align:left;padding:.55rem .4rem;border-bottom:1px solid var(--line)}
-th{color:var(--mut);font-weight:600}
-.list-row{display:flex;align-items:center;gap:.8rem;padding:.65rem 0;border-bottom:1px solid var(--line)}
-.list-row:last-child{border-bottom:none}
-.rank{width:34px;height:34px;border-radius:50%;background:#0b1b33;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--gold);flex:none}
-.modal-bg{position:fixed;inset:0;background:rgba(3,8,18,.75);z-index:50;display:none;place-items:center;padding:1rem}
-.modal-bg.open{display:grid}
-.modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:1.3rem}
-.modal h2{margin-bottom:1rem}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
-.form .full{grid-column:1/-1}
-.form label{font-size:.82rem;color:var(--mut);display:flex;flex-direction:column;gap:.3rem}
-.form .check{flex-direction:row;align-items:center;gap:.5rem;font-size:.92rem;color:var(--txt)}
-.form .check input{width:auto}
-.modal .foot{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.1rem}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);background:#0e2a4d;border:1px solid var(--cyan);color:var(--txt);padding:.8rem 1.1rem;border-radius:12px;z-index:60;display:flex;gap:1rem;align-items:center;transition:.25s;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:92vw}
-#toast.show{transform:translate(-50%,0)}
-#toast button{background:var(--cyan);color:#04121f;font-weight:700;padding:.35rem .8rem}
-footer{text-align:center;color:var(--mut);font-size:.82rem;padding:1.6rem 1rem 2.2rem}
-footer b{color:var(--cyan)}
-@media(max-width:760px){
-  .layout{flex-direction:column;padding:.7rem}
-  nav{width:100%;flex-direction:row;overflow-x:auto;position:static;padding-bottom:.3rem}
-  nav button{white-space:nowrap}
-  .credit{display:none}
-  .form{grid-template-columns:1fr}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1628">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Phonebook — Algorithm-Based Contact Management System</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<header>
-  <div class="logo">📞</div>
-  <div>
-    <h1>Phonebook</h1>
-    <p>Algorithm-Based Contact Management System</p>
-  </div>
-  <div class="spacer"></div>
-  <div class="credit">Built by<br><b>Md. Samiul Islam</b></div>
-  <button class="primary" id="addBtn">＋ Add Contact</button>
-</header>
-
-<div class="layout">
-  <nav id="nav"></nav>
-  <main>
-    <div class="toolbar" id="toolbar">
-      <input class="search" id="search" type="search" placeholder="Search name, phone, email…">
-      <select id="searchMode" title="Search mode">
-        <option value="all">🔍 All fields</option>
-        <option value="trie">🌳 Name prefix (Trie) + fuzzy</option>
-        <option value="hash">⚡ Phone exact (Hash)</option>
-        <option value="kmp">🧩 Substring / last-4 (KMP)</option>
-      </select>
-      <select id="categoryFilter" title="Category"></select>
-      <select id="sortSel" title="Sort">
-        <option value="az">Sort A–Z</option>
-        <option value="za">Sort Z–A</option>
-        <option value="calls">Most called</option>
-        <option value="recent">Recently added</option>
-      </select>
+  <header>
+    <div class="logo">📞</div>
+    <div>
+      <h1>Phonebook</h1>
+      <p>Algorithm-Based Contact Management System</p>
     </div>
-    <div id="view"></div>
-  </main>
-</div>
+    <div class="spacer"></div>
+    <div class="credit">Built by<br><b>Md. Samiul Islam</b></div>
+    <button class="primary" id="addBtn">＋ Add Contact</button>
+  </header>
 
-<footer>Phonebook · Trie · Hash Table · KMP · Levenshtein · Merge Sort · Max-Heap · LRU<br>by <b>Md. Samiul Islam</b> · CSE, Daffodil International University</footer>
-
-<div class="modal-bg" id="modalBg">
-  <div class="modal">
-    <h2 id="modalTitle">Add Contact</h2>
-    <form class="form" id="contactForm">
-      <label class="full">Name *<input id="f_name" required placeholder="Full name"></label>
-      <label>Phone *<input id="f_phone" required placeholder="01XXXXXXXXX" inputmode="tel"></label>
-      <label>Email<input id="f_email" type="email" placeholder="name@example.com"></label>
-      <label class="full">Address<input id="f_address" placeholder="Address"></label>
-      <label>Category
-        <select id="f_category">
-          <option>University</option><option>Friends</option><option>Family</option>
-          <option>Work</option><option>Emergency</option><option>Other</option>
+  <div class="layout">
+    <nav id="nav"></nav>
+    <main>
+      <div class="toolbar" id="toolbar">
+        <input class="search" id="search" type="search" placeholder="Search name, phone, email…">
+        <select id="searchMode" title="Search mode">
+          <option value="all">🔍 All fields</option>
+          <option value="trie">🌳 Name prefix (Trie) + fuzzy</option>
+          <option value="hash">⚡ Phone exact (Hash)</option>
+          <option value="kmp">🧩 Substring / last-4 (KMP)</option>
         </select>
-      </label>
-      <label>Birthday<input id="f_birthday" placeholder="DD-MM-YYYY"></label>
-      <label class="check"><input type="checkbox" id="f_favorite"> ⭐ Favorite</label>
-      <label class="check"><input type="checkbox" id="f_emergency"> 🚨 Emergency</label>
-      <div class="foot full">
-        <button type="button" class="ghost" id="cancelBtn">Cancel</button>
-        <button type="submit" class="primary" id="saveBtn">Save Contact</button>
+        <select id="categoryFilter" title="Category"></select>
+        <select id="sortSel" title="Sort">
+          <option value="az">Sort A–Z</option>
+          <option value="za">Sort Z–A</option>
+          <option value="calls">Most called</option>
+          <option value="recent">Recently added</option>
+        </select>
       </div>
-    </form>
+      <div id="view"></div>
+    </main>
   </div>
-</div>
 
-<div id="toast"><span id="toastMsg"></span><button id="toastBtn" style="display:none">Undo</button></div>
-<input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+  <footer>Phonebook · Trie · Hash Table · KMP · Levenshtein · Merge Sort · Max-Heap · LRU<br>by <b>Md. Samiul Islam</b>
+    · CSE, Daffodil International University</footer>
 
-<script>
-"use strict";
-/* ============ Algorithms (ported from phonebook-final.c) ============ */
-class Trie{
-  constructor(){this.root={children:{},ids:[]};}
-  insert(word,id){let n=this.root;for(const ch of word.toLowerCase()){if(!n.children[ch])n.children[ch]={children:{},ids:[]};n=n.children[ch];n.ids.push(id);}}
-  prefix(p){let n=this.root;for(const ch of p.toLowerCase()){n=n.children[ch];if(!n)return[];}return n.ids.slice();}
-}
-function levenshtein(a,b){
-  a=a.toLowerCase();b=b.toLowerCase();
-  const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);
-  for(let j=0;j<=b.length;j++)dp[0][j]=j;
-  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
-    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
-  return dp[a.length][b.length];
-}
-function kmpSearch(text,pattern){
-  text=text.toLowerCase();pattern=pattern.toLowerCase();
-  if(!pattern)return true;
-  const lps=[0];let len=0;
-  for(let i=1;i<pattern.length;){
-    if(pattern[i]===pattern[len])lps[i++]=++len;
-    else if(len)len=lps[len-1];else lps[i++]=0;
-  }
-  let j=0;
-  for(let i=0;i<text.length;){
-    if(text[i]===pattern[j]){i++;j++;if(j===pattern.length)return true;}
-    else if(j)j=lps[j-1];else i++;
-  }
-  return false;
-}
-function mergeSort(arr,cmp){
-  if(arr.length<2)return arr;
-  const mid=arr.length>>1,L=mergeSort(arr.slice(0,mid),cmp),R=mergeSort(arr.slice(mid),cmp),out=[];
-  let i=0,j=0;
-  while(i<L.length&&j<R.length)out.push(cmp(L[i],R[j])<=0?L[i++]:R[j++]);
-  return out.concat(L.slice(i),R.slice(j));
-}
-
-/* ============ State ============ */
-const KEY="phonebook.v1";
-const SEED=[
- {id:1,name:"Samiul Islam",phone:"01712345678",email:"samiul@diu.edu.bd",address:"Daffodil Smart City, Savar",category:"University",birthday:"01-01-2005",favorite:true,emergency:false,callCount:12},
- {id:2,name:"Sakib Hasan",phone:"01812345679",email:"sakib@gmail.com",address:"Dhaka",category:"Friends",birthday:"02-02-2005",favorite:false,emergency:false,callCount:8},
- {id:3,name:"Sadman Sakib",phone:"01912345680",email:"sadman@gmail.com",address:"Dhaka",category:"Friends",birthday:"03-03-2005",favorite:false,emergency:false,callCount:5},
- {id:4,name:"Farzana Biswas",phone:"01612345681",email:"farzana@diu.edu.bd",address:"Savar",category:"University",birthday:"04-04-2005",favorite:true,emergency:true,callCount:10},
- {id:5,name:"Abir Hasan",phone:"01512345682",email:"abir@gmail.com",address:"Dhaka",category:"University",birthday:"05-05-2005",favorite:false,emergency:false,callCount:3},
- {id:6,name:"Tanvir Ahmed",phone:"01312345683",email:"tanvir@gmail.com",address:"Dhaka",category:"Work",birthday:"06-06-2005",favorite:false,emergency:false,callCount:7}
-];
-let state;
-try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){state=null;}
-if(!state||!Array.isArray(state.contacts)){
-  state={contacts:JSON.parse(JSON.stringify(SEED)),deleted:[],recentCalls:[],nextId:7};
-}
-let view="contacts",editingId=null,lastDeleted=null,toastTimer=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
-save();
-
-/* ============ Helpers ============ */
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const initials=n=>n.split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase()||"?";
-const byId=id=>state.contacts.find(c=>c.id===id);
-function toast(msg,undo){
-  $("toastMsg").textContent=msg;
-  $("toastBtn").style.display=undo?"":"none";
-  $("toast").classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>$("toast").classList.remove("show"),undo?6000:2800);
-}
-$("toastBtn").onclick=()=>{
-  if(lastDeleted){
-    if(state.contacts.some(c=>c.phone===lastDeleted.phone)){toast("A contact with this phone already exists. Undo cancelled.");}
-    else{
-      state.deleted=state.deleted.filter(c=>c.id!==lastDeleted.id);
-      state.contacts.push(lastDeleted);save();render();toast("Last deleted contact restored.");
-    }
-    lastDeleted=null;
-  }
-  $("toast").classList.remove("show");
-};
-function download(name,content,type){
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain"}));
-  a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
-
-/* ============ Search ============ */
-function searched(list){
-  const q=$("search").value.trim(),mode=$("searchMode").value,cat=$("categoryFilter").value;
-  let out=list;
-  if(cat!=="All")out=out.filter(c=>c.category===cat);
-  if(!q)return out;
-  if(mode==="hash"){
-    const map=new Map(state.contacts.map(c=>[c.phone,c]));
-    const hit=map.get(q);
-    return hit&&out.includes(hit)?[hit]:[];
-  }
-  if(mode==="trie"){
-    const trie=new Trie();
-    state.contacts.forEach(c=>{trie.insert(c.name,c.id);c.name.split(/\s+/).forEach(w=>trie.insert(w,c.id));});
-    const ids=new Set(trie.prefix(q));
-    return out.filter(c=>ids.has(c.id)||c.name.split(/\s+/).some(w=>levenshtein(w,q)<=2));
-  }
-  if(mode==="kmp")return out.filter(c=>kmpSearch(c.name,q)||kmpSearch(c.phone,q)||kmpSearch(c.email,q));
-  const ql=q.toLowerCase();
-  return out.filter(c=>[c.name,c.phone,c.email,c.address,c.category].join(" ").toLowerCase().includes(ql));
-}
-function sorted(list){
-  const s=$("sortSel").value;
-  if(s==="za")return mergeSort(list,(a,b)=>b.name.localeCompare(a.name));
-  if(s==="calls")return mergeSort(list,(a,b)=>b.callCount-a.callCount);
-  if(s==="recent")return mergeSort(list,(a,b)=>b.id-a.id);
-  return mergeSort(list,(a,b)=>a.name.localeCompare(b.name));
-}
-
-/* ============ Rendering ============ */
-const NAV=[
- ["contacts","📇 All Contacts",()=>state.contacts.length],
- ["favorites","⭐ Favorites",()=>state.contacts.filter(c=>c.favorite).length],
- ["emergency","🚨 Emergency",()=>state.contacts.filter(c=>c.emergency).length],
- ["top5","🏆 Top 5 Called",()=>Math.min(5,state.contacts.length)],
- ["recentCalls","🕘 Recent Calls",()=>state.recentCalls.length],
- ["recentAdded","🆕 Recently Added",()=>""],
- ["deleted","🗑️ Recently Deleted",()=>state.deleted.length],
- ["stats","📊 Statistics",()=>""],
- ["tools","🧰 Tools",()=>""],
- ["benchmark","⚡ Benchmark",()=>""],
-];
-function renderNav(){
-  $("nav").innerHTML=NAV.map(([k,label,count])=>
-    `<button data-view="${k}" class="${view===k?"active":""}"><span>${label}</span>${count()!==""?`<span class="badge">${count()}</span>`:""}</button>`).join("");
-  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{view=b.dataset.view;render();});
-  const cats=["All",...new Set(state.contacts.map(c=>c.category))];
-  const cur=$("categoryFilter").value||"All";
-  $("categoryFilter").innerHTML=cats.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("");
-}
-function card(c,deletedMode){
-  return `<div class="card">
-    <div class="top"><div class="avatar">${esc(initials(c.name))}</div>
-      <div><h3>${esc(c.name)}</h3><div class="phone">${esc(c.phone)}</div></div></div>
-    ${c.email?`<div class="meta">✉️ ${esc(c.email)}</div>`:""}
-    ${c.address?`<div class="meta">📍 ${esc(c.address)}</div>`:""}
-    ${c.birthday?`<div class="meta">🎂 ${esc(c.birthday)}</div>`:""}
-    <div class="tags">
-      <span class="tag cat">${esc(c.category)}</span>
-      <span class="tag">📞 ${c.callCount} calls</span>
-      ${c.favorite?'<span class="tag fav">⭐ Favorite</span>':""}
-      ${c.emergency?'<span class="tag emg">🚨 Emergency</span>':""}
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h2 id="modalTitle">Add Contact</h2>
+      <form class="form" id="contactForm">
+        <label class="full">Name *<input id="f_name" required placeholder="Full name"></label>
+        <label>Phone *<input id="f_phone" required placeholder="01XXXXXXXXX" inputmode="tel"></label>
+        <label>Email<input id="f_email" type="email" placeholder="name@example.com"></label>
+        <label class="full">Address<input id="f_address" placeholder="Address"></label>
+        <label>Category
+          <select id="f_category">
+            <option>University</option>
+            <option>Friends</option>
+            <option>Family</option>
+            <option>Work</option>
+            <option>Emergency</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Birthday<input id="f_birthday" placeholder="DD-MM-YYYY"></label>
+        <label class="check"><input type="checkbox" id="f_favorite"> ⭐ Favorite</label>
+        <label class="check"><input type="checkbox" id="f_emergency"> 🚨 Emergency</label>
+        <div class="foot full">
+          <button type="button" class="ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="primary" id="saveBtn">Save Contact</button>
+        </div>
+      </form>
     </div>
-    <div class="actions">${deletedMode?`
-      <button onclick="restoreDeleted(${c.id})">↩️ Restore</button>
-      <button class="danger" onclick="permDelete(${c.id})">Delete forever</button>`:`
-      <button class="call" onclick="simulateCall(${c.id})">📞 Call</button>
-      <button onclick="toggleFav(${c.id})" title="Favorite">${c.favorite?"⭐":"☆"}</button>
-      <button onclick="toggleEmg(${c.id})" title="Emergency">${c.emergency?"🚨":"⚪"}</button>
-      <button onclick="openEdit(${c.id})">✏️ Edit</button>
-      <button class="danger" onclick="deleteContact(${c.id})">🗑️</button>`}
-    </div></div>`;
-}
-function grid(list,deletedMode,emptyMsg){
-  if(!list.length)return `<div class="empty"><div class="big">📭</div>${emptyMsg}</div>`;
-  return `<div class="grid">${list.map(c=>card(c,deletedMode)).join("")}</div>`;
-}
-function render(){
-  renderNav();
-  const showToolbar=["contacts","favorites","emergency","recentAdded"].includes(view);
-  $("toolbar").style.display=showToolbar?"flex":"none";
-  const el=$("view");
-  if(view==="contacts")el.innerHTML=grid(sorted(searched(state.contacts)),false,"No contacts found.");
-  else if(view==="favorites")el.innerHTML=grid(sorted(searched(state.contacts.filter(c=>c.favorite))),false,"No favorite contacts.");
-  else if(view==="emergency")el.innerHTML=grid(sorted(searched(state.contacts.filter(c=>c.emergency))),false,"No emergency contacts.");
-  else if(view==="recentAdded")el.innerHTML=grid(searched(mergeSort(state.contacts,(a,b)=>b.id-a.id)),false,"No contacts yet.");
-  else if(view==="deleted")el.innerHTML=grid(state.deleted,true,"Recently Deleted is empty.");
-  else if(view==="top5"){
-    const top=mergeSort(state.contacts,(a,b)=>b.callCount-a.callCount).slice(0,5);
-    el.innerHTML=`<div class="panel"><h2>🏆 Top 5 Most Called (Max-Heap)</h2>${
-      top.length?top.map((c,i)=>`<div class="list-row"><div class="rank">${i+1}</div><div style="flex:1"><b>${esc(c.name)}</b><div class="meta">${esc(c.phone)}</div></div><span class="tag">📞 ${c.callCount} calls</span><button class="call" style="background:linear-gradient(90deg,#059669,#34d399);color:#04160d;font-weight:700" onclick="simulateCall(${c.id})">📞 Call</button></div>`).join(""):"<p class='meta'>No contacts yet.</p>"}</div>`;
-  }
-  else if(view==="recentCalls"){
-    el.innerHTML=`<div class="panel"><h2>🕘 Recent Calls (LRU, most recent first)</h2>${
-      state.recentCalls.length?state.recentCalls.map(r=>{const c=byId(r.id);return `<div class="list-row"><div class="avatar" style="width:42px;height:42px;font-size:.9rem">${esc(initials(r.name))}</div><div style="flex:1"><b>${esc(r.name)}</b><div class="meta">${esc(r.phone)} · ${esc(r.time)}</div></div>${c?`<button onclick="simulateCall(${c.id})">📞 Call again</button>`:""}</div>`;}).join(""):"<p class='meta'>No recent calls recorded. Use the Call button on a contact.</p>"}</div>`;
-  }
-  else if(view==="stats"){
-    const cats={};state.contacts.forEach(c=>cats[c.category]=(cats[c.category]||0)+1);
-    const max=Math.max(1,...Object.values(cats));
-    const totalCalls=state.contacts.reduce((s,c)=>s+c.callCount,0);
-    el.innerHTML=`<div class="panel"><h2>📊 Statistics</h2><div class="statgrid">
-      <div class="stat"><div class="n">${state.contacts.length}</div><div class="l">Total contacts</div></div>
-      <div class="stat"><div class="n">${state.contacts.filter(c=>c.favorite).length}</div><div class="l">Favorites</div></div>
-      <div class="stat"><div class="n">${state.contacts.filter(c=>c.emergency).length}</div><div class="l">Emergency</div></div>
-      <div class="stat"><div class="n">${state.deleted.length}</div><div class="l">Recently deleted</div></div>
-      <div class="stat"><div class="n">${totalCalls}</div><div class="l">Total calls</div></div>
-      <div class="stat"><div class="n">${Object.keys(cats).length}</div><div class="l">Categories</div></div>
-      </div><h2 style="margin-top:1.2rem">Contacts by category</h2>
-      ${Object.entries(cats).map(([k,v])=>`<div class="bar-row"><span class="name">${esc(k)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join("")||"<p class='meta'>No data.</p>"}
-      </div>`;
-  }
-  else if(view==="tools"){
-    el.innerHTML=`<div class="panel"><h2>🧰 Tools</h2>
-      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
-        <button onclick="findDuplicates()">🔎 Find Duplicates</button>
-        <button onclick="exportCSV()">⬇️ Export to CSV</button>
-        <button onclick="createBackup()">💾 Create Backup</button>
-        <button onclick="document.getElementById('restoreFile').click()">♻️ Restore Backup</button>
-        <button onclick="resetDemo()">↺ Reset to sample contacts</button>
-      </div><div id="toolResult" style="margin-top:1rem"></div></div>`;
-  }
-  else if(view==="benchmark"){
-    el.innerHTML=`<div class="panel"><h2>⚡ Benchmark — 10,000 contacts</h2>
-      <p class="meta" style="margin-bottom:1rem">Compares Linear Search O(N), Trie prefix search O(L) and Hash phone lookup O(1), like menu 27 of the original C program.</p>
-      <button class="primary" onclick="runBenchmark()">▶ Run Benchmark</button>
-      <div id="benchResult" style="margin-top:1rem"></div></div>`;
-  }
-}
+  </div>
 
-/* ============ Actions ============ */
-function simulateCall(id){
-  const c=byId(id);if(!c)return;
-  c.callCount++;
-  state.recentCalls=state.recentCalls.filter(r=>r.id!==id);
-  state.recentCalls.unshift({id:c.id,name:c.name,phone:c.phone,time:new Date().toLocaleString()});
-  state.recentCalls=state.recentCalls.slice(0,20);
-  save();render();toast(`📞 Calling ${c.name} (${c.phone})… call #${c.callCount}`);
-}
-function toggleFav(id){const c=byId(id);c.favorite=!c.favorite;save();render();toast(c.favorite?`⭐ ${c.name} marked favorite`:`${c.name} removed from favorites`);}
-function toggleEmg(id){const c=byId(id);c.emergency=!c.emergency;save();render();toast(c.emergency?`🚨 ${c.name} marked emergency`:`${c.name} removed from emergency`);}
-function deleteContact(id){
-  const c=byId(id);if(!c)return;
-  if(!confirm(`Delete ${c.name}? You can undo or restore it from Recently Deleted.`))return;
-  state.contacts=state.contacts.filter(x=>x.id!==id);
-  state.deleted.unshift(c);lastDeleted=c;
-  save();render();toast(`${c.name} moved to Recently Deleted.`,true);
-}
-function restoreDeleted(id){
-  const c=state.deleted.find(x=>x.id===id);if(!c)return;
-  if(state.contacts.some(x=>x.phone===c.phone)){toast("A contact with this phone already exists. Restore cancelled.");return;}
-  state.deleted=state.deleted.filter(x=>x.id!==id);
-  state.contacts.push(c);save();render();toast(`${c.name} restored.`);
-}
-function permDelete(id){
-  const c=state.deleted.find(x=>x.id===id);if(!c)return;
-  if(!confirm(`Permanently delete ${c.name}? This cannot be undone.`))return;
-  state.deleted=state.deleted.filter(x=>x.id!==id);
-  save();render();toast(`${c.name} permanently deleted.`);
-}
-function findDuplicates(){
-  const seen={},dups=[];
-  state.contacts.forEach(c=>{if(seen[c.phone])dups.push([seen[c.phone],c]);else seen[c.phone]=c;});
-  $("toolResult").innerHTML=dups.length
-    ?`<h3 style="margin-bottom:.5rem">Duplicate phone numbers</h3>`+dups.map(([a,b])=>`<p class="meta">📞 ${esc(a.phone)}: <b>${esc(a.name)}</b> and <b>${esc(b.name)}</b></p>`).join("")
-    :`<p class="meta">✅ No duplicate phone numbers found.</p>`;
-}
-function exportCSV(){
-  const head="ID,Name,Phone,Email,Address,Category,Birthday,Favorite,Emergency,CallCount";
-  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
-  const rows=state.contacts.map(c=>[c.id,c.name,c.phone,c.email,c.address,c.category,c.birthday,c.favorite?"Yes":"No",c.emergency?"Yes":"No",c.callCount].map(q).join(","));
-  download("contacts.csv",[head,...rows].join("\n"),"text/csv");
-  toast("Contacts exported to contacts.csv");
-}
-function createBackup(){
-  download("phonebook-backup.json",JSON.stringify(state,null,2),"application/json");
-  toast("Backup created: phonebook-backup.json");
-}
-$("restoreFile").addEventListener("change",e=>{
-  const f=e.target.files[0];if(!f)return;
-  f.text().then(t=>{
-    try{
-      const data=JSON.parse(t);
-      if(!Array.isArray(data.contacts))throw new Error("bad file");
-      state={contacts:data.contacts,deleted:data.deleted||[],recentCalls:data.recentCalls||[],
-             nextId:data.nextId||(Math.max(0,...data.contacts.map(c=>c.id))+1)};
-      save();view="contacts";render();toast("Backup restored.");
-    }catch(err){toast("Could not restore: invalid backup file.");}
-  });
-  e.target.value="";
-});
-function resetDemo(){
-  if(!confirm("Reset everything back to the 6 sample contacts?"))return;
-  state={contacts:JSON.parse(JSON.stringify(SEED)),deleted:[],recentCalls:[],nextId:7};
-  save();view="contacts";render();toast("Sample contacts restored.");
-}
-function runBenchmark(){
-  const N=10000,big=[];
-  for(let i=0;i<N;i++)big.push({id:i+1,name:"Contact"+i,phone:"017"+String(10000000+i)});
-  const target=big[N-1];
-  let t0=performance.now();
-  let found=null;for(const c of big)if(c.name===target.name){found=c;break;}
-  const linearMs=performance.now()-t0;
-  const trie=new Trie();big.forEach(c=>trie.insert(c.name,c.id));
-  t0=performance.now();const ids=trie.prefix(target.name);const trieMs=performance.now()-t0;
-  const hash=new Map(big.map(c=>[c.phone,c]));
-  t0=performance.now();const hit=hash.get(target.phone);const hashMs=performance.now()-t0;
-  const fmt=ms=>ms<0.01?"<0.01":ms.toFixed(3);
-  $("benchResult").innerHTML=`<table>
-    <tr><th>Method</th><th>Complexity</th><th>Time</th><th>Result</th></tr>
-    <tr><td>Linear Search</td><td>O(N)</td><td>${fmt(linearMs)} ms</td><td>${found?esc(found.name):"not found"}</td></tr>
-    <tr><td>Trie Search</td><td>O(L)</td><td>${fmt(trieMs)} ms</td><td>${ids.length} match(es)</td></tr>
-    <tr><td>Hash Search</td><td>O(1)</td><td>${fmt(hashMs)} ms</td><td>${hit?esc(hit.name):"not found"}</td></tr>
-    </table><p class="meta" style="margin-top:.7rem">Searched for the last of ${N.toLocaleString()} generated contacts (${esc(target.name)}, ${esc(target.phone)}).</p>`;
-}
+  <div id="toast"><span id="toastMsg"></span><button id="toastBtn" style="display:none">Undo</button></div>
+  <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
 
-/* ============ Add / Edit form ============ */
-function openModal(title){$("modalTitle").textContent=title;$("modalBg").classList.add("open");$("f_name").focus();}
-function closeModal(){$("modalBg").classList.remove("open");editingId=null;$("contactForm").reset();}
-$("addBtn").onclick=()=>{editingId=null;$("contactForm").reset();openModal("Add Contact");};
-$("cancelBtn").onclick=closeModal;
-$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal();});
-function openEdit(id){
-  const c=byId(id);if(!c)return;editingId=id;
-  $("f_name").value=c.name;$("f_phone").value=c.phone;$("f_email").value=c.email||"";
-  $("f_address").value=c.address||"";$("f_category").value=c.category;
-  $("f_birthday").value=c.birthday||"";$("f_favorite").checked=!!c.favorite;$("f_emergency").checked=!!c.emergency;
-  openModal("Edit Contact");
-}
-$("contactForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const data={name:$("f_name").value.trim(),phone:$("f_phone").value.trim(),email:$("f_email").value.trim(),
-    address:$("f_address").value.trim(),category:$("f_category").value,birthday:$("f_birthday").value.trim(),
-    favorite:$("f_favorite").checked,emergency:$("f_emergency").checked};
-  if(state.contacts.some(c=>c.phone===data.phone&&c.id!==editingId)){
-    toast("Duplicate. This phone number already exists.");return;
-  }
-  if(editingId){
-    Object.assign(byId(editingId),data);toast("Contact updated.");
-  }else{
-    const c=Object.assign({id:state.nextId++,callCount:0},data);
-    state.contacts.push(c);toast(`Contact added. ID: ${c.id}`);
-  }
-  save();closeModal();render();
-});
-["search","searchMode","categoryFilter","sortSel"].forEach(id=>{
-  $(id).addEventListener("input",render);$(id).addEventListener("change",render);
-});
-render();
-</script>
+  <script src="script.js"></script>
 </body>
+
 </html>
