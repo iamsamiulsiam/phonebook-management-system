@@ -1897,26 +1897,69 @@ svg {
 
 @media (max-width: 768px) {
   .topbar {
-    padding: 8px 10px;
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 8px;
     gap: 6px;
+    overflow: hidden;
   }
   .topbar-left {
     min-width: 0;
+    gap: 2px;
+  }
+  .topbar-left .icon-btn,
+  .topbar-right .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .brand {
+    padding: 2px 4px;
+    gap: 0;
   }
   .brand-title {
     display: none;
   }
   .brand-logo svg {
+    width: 28px;
+    height: 28px;
+  }
+  .search-wrap {
+    flex: 1 1 0%;
+    min-width: 0;
+    max-width: none;
+    height: 42px;
+    padding: 0 6px 0 4px;
+    overflow: hidden;
+  }
+  .search-icon {
     width: 30px;
     height: 30px;
   }
-  .search-wrap {
-    height: 44px;
+  .search-clear {
+    width: 28px;
+    height: 28px;
+  }
+  .search-input {
+    flex: 1 1 0%;
+    width: 0;
+    min-width: 0;
+    font-size: 13.5px;
+    padding: 4px 2px;
   }
   .search-mode-select {
-    max-width: 96px;
-    padding: 4px 6px;
-    font-size: 11.5px;
+    flex-shrink: 0;
+    max-width: 72px;
+    padding: 4px 4px;
+    font-size: 11px;
+  }
+  .topbar-right {
+    flex-shrink: 0;
+    gap: 2px;
+  }
+  #authBtn {
+    height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
   }
   #dialpadBtn {
     display: none;
@@ -1931,7 +1974,8 @@ svg {
   .app-shell,
   .workspace {
     width: 100%;
-    max-width: 100vw;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   .workspace {
