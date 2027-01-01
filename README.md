@@ -35,3 +35,6 @@ C (original) · HTML/CSS/JavaScript · Firebase Auth, Firestore & Hosting · PWA
 ## 👥 Team
 
 Section 70_I, CSE214 — **Md. Samiul Islam**, Nishat Zerin, Sanzida Islam Trisha, Kazi Jubayet Kabir, SM Abir Hasan
+
+**Md. Samiul Islam** — Project Leader & Overall Coordination · [LinkedIn](https://www.linkedin.com/in/7363samiul/)
+
