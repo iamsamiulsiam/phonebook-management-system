@@ -81,6 +81,7 @@
           <div>Phonebook</div>
           <div>by <b>Md. Samiul Islam</b></div>
           <div><a href="https://www.linkedin.com/in/7363samiul" target="_blank" rel="noopener">LinkedIn</a></div>
+          <div><button type="button" id="reportBtn" style="background:none;border:none;color:var(--accent,#1a73e8);cursor:pointer;padding:0;font:inherit">Report a problem</button></div>
         </div>
       </aside>
 
@@ -250,7 +251,7 @@
       </div>
       <div class="dialpad-matches" id="dialMatches"></div>
       <div class="dial-display-wrap">
-        <input class="dial-display" id="dialInput" type="tel" placeholder="Enter number" autocomplete="off">
+        <input class="dial-display" id="dialInput" type="tel" placeholder="Enter number" autocomplete="off" readonly inputmode="none">
         <button class="icon-btn" id="dialBackspaceBtn" title="Backspace" aria-label="Backspace">
           <svg viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg>
         </button>
@@ -262,6 +263,23 @@
           <span>Call</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Report a problem -->
+  <div class="modal-bg" id="reportBg" role="dialog" aria-modal="true" aria-label="Report a problem">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-head">
+        <h2>Report a problem</h2>
+      </div>
+      <form class="m3-form" id="reportForm">
+        <label class="m3-field"><span>Your email (optional)</span><input id="r_email" type="email" placeholder="name@example.com"></label>
+        <label class="m3-field"><span>Problem *</span><textarea id="r_msg" required rows="4" placeholder="Describe the problem"></textarea></label>
+        <div class="modal-foot">
+          <button type="button" class="text-btn" id="reportCancel">Cancel</button>
+          <button type="submit" class="btn-filled">Send report</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -370,6 +388,48 @@ if (typeof firebase !== "undefined") {
   const btn = $("authBtn");
   if (btn) { btn.disabled = true; btn.title = "Cloud sync unavailable offline"; }
 }
+
+/* Real phone call: record it, then open the phone dialer */
+const _simulateCall = simulateCall;
+simulateCall = function (id) {
+  const c = byId(id);
+  _simulateCall(id);
+  if (c && c.phone) window.location.href = "tel:" + c.phone.replace(/[^+0-9]/g, "");
+};
+const _dialCall = $("dialCallBtn").onclick;
+$("dialCallBtn").onclick = () => {
+  const num = $("dialInput").value.trim();
+  _dialCall();
+  if (num && !state.contacts.find(c => c.phone === num))
+    window.location.href = "tel:" + num.replace(/[^+0-9]/g, "");
+};
+
+/* Report a problem: saved to Firestore, developer email stays hidden */
+$("reportBtn").onclick = () => $("reportBg").classList.add("open");
+$("reportCancel").onclick = () => $("reportBg").classList.remove("open");
+$("reportForm").onsubmit = e => {
+  e.preventDefault();
+  if (typeof firebase === "undefined") { toast("Could not send. Check your connection."); return; }
+  const report = {
+    email: $("r_email").value.trim(),
+    message: $("r_msg").value.trim(),
+    page: location.href
+  };
+  firebase.firestore().collection("reports").add({
+    ...report,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(() => {});
+  const to = ["7363samiul", "gmail.com"].join("@");
+  fetch("https://formsubmit.co/ajax/" + to, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({ ...report, _subject: "Phonebook problem report" })
+  }).then(r => { if (!r.ok) throw new Error(); }).then(() => {
+    $("reportBg").classList.remove("open");
+    $("reportForm").reset();
+    toast("Report sent. Thank you!");
+  }).catch(() => toast("Could not send report. Try again."));
+};
 
 const _localSave = save;
 save = function () {
