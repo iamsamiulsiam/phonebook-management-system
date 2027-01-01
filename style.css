@@ -1928,6 +1928,12 @@ svg {
     margin-left: 2px;
   }
 
+  .app-shell,
+  .workspace {
+    width: 100%;
+    max-width: 100vw;
+  }
+
   .workspace {
     padding: 0 0 84px 0;
     gap: 0;
@@ -1970,6 +1976,9 @@ svg {
   }
 
   .main-sheet {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
     border-radius: 0;
     box-shadow: none;
     padding: 12px 12px 24px;
