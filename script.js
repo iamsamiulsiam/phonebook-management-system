@@ -1139,27 +1139,6 @@ $("viewGridBtn").onclick = () => {
 $("searchClearBtn").onclick = clearSearch;
 $("searchIconBtn").onclick = () => $("search").focus();
 
-// Profile popover
-$("profileBtn").onclick = e => {
-  e.stopPropagation();
-  $("profilePopover").hidden = !$("profilePopover").hidden;
-};
-$("ppBenchBtn").onclick = () => {
-  $("profilePopover").hidden = true;
-  view = "benchmark";
-  render();
-};
-$("ppToolsBtn").onclick = () => {
-  $("profilePopover").hidden = true;
-  view = "tools";
-  render();
-};
-document.addEventListener("click", e => {
-  const pop = $("profilePopover");
-  if (!pop.hidden && !pop.contains(e.target) && e.target !== $("profileBtn")) {
-    pop.hidden = true;
-  }
-});
 
 // Mobile bottom nav
 document.querySelectorAll("#bottomNav [data-view]").forEach(b => {
@@ -1177,7 +1156,6 @@ document.addEventListener("keydown", e => {
     closeDetail();
     closeDialpad();
     closeDrawer();
-    $("profilePopover").hidden = true;
   }
   if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
     e.preventDefault();
