@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.web.phonebook_by_samiul.twa",
+    "sha256_cert_fingerprints": ["CC:E9:85:F2:90:BD:63:4E:75:92:1B:66:1E:D2:8D:6C:7A:C3:65:1A:BF:17:08:C2:30:80:42:EB:76:EC:FB:1B"]
+  }
+}]
