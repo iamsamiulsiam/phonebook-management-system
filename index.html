@@ -415,16 +415,16 @@ $("reportForm").onsubmit = e => {
     message: $("r_msg").value.trim(),
     page: location.href
   };
-  firebase.firestore().collection("reports").add({
-    ...report,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  }).catch(() => {});
   const to = ["7363samiul", "gmail.com"].join("@");
   fetch("https://formsubmit.co/ajax/" + to, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({ ...report, _subject: "Phonebook problem report" })
-  }).then(r => { if (!r.ok) throw new Error(); }).then(() => {
+    body: JSON.stringify({ ...report, _subject: "Phonebook problem report", _captcha: "false" })
+  }).catch(() => {});
+  firebase.firestore().collection("reports").add({
+    ...report,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
     $("reportBg").classList.remove("open");
     $("reportForm").reset();
     toast("Report sent. Thank you!");
