@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.telecom.PhoneAccount;
 import android.telecom.PhoneAccountHandle;
 import android.telecom.TelecomManager;
@@ -137,7 +138,7 @@ public class CallPlugin extends Plugin {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             RoleManager rm = (RoleManager) getContext().getSystemService(Context.ROLE_SERVICE);
             if (rm == null || !rm.isRoleAvailable(RoleManager.ROLE_DIALER)) {
-                call.reject("Dialer role not available");
+                openDefaultAppsSettings(call);
                 return;
             }
             intent = rm.createRequestRoleIntent(RoleManager.ROLE_DIALER);
@@ -146,10 +147,29 @@ public class CallPlugin extends Plugin {
             intent.putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME,
                     getContext().getPackageName());
         }
-        getActivity().startActivity(intent);
+        try {
+            getActivity().startActivity(intent);
+        } catch (Exception e) {
+            openDefaultAppsSettings(call);
+            return;
+        }
         JSObject ret = new JSObject();
         ret.put("isDefault", false);
         ret.put("requested", true);
         call.resolve(ret);
+    }
+
+    private void openDefaultAppsSettings(PluginCall call) {
+        try {
+            Intent settings = new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS);
+            getActivity().startActivity(settings);
+            JSObject ret = new JSObject();
+            ret.put("isDefault", false);
+            ret.put("requested", true);
+            ret.put("settings", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Could not open default-app settings");
+        }
     }
 }

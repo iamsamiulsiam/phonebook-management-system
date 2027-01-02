@@ -23,13 +23,16 @@ public class GoogleAuthPlugin extends Plugin {
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(getContext().getString(R.string.web_client_id))
                 .requestEmail()
+                .setAccountName(null)
                 .build();
         GoogleSignInClient client = GoogleSignIn.getClient(getActivity(), gso);
-        // Sign out first so the account picker always shows.
-        client.signOut().addOnCompleteListener(task -> {
-            Intent intent = client.getSignInIntent();
-            startActivityForResult(call, intent, "signInResult");
-        });
+        // Sign out + revoke first so the account picker always shows
+        // (signOut alone silently reuses the last account).
+        client.signOut().addOnCompleteListener(t1 ->
+            client.revokeAccess().addOnCompleteListener(t2 -> {
+                Intent intent = client.getSignInIntent();
+                startActivityForResult(call, intent, "signInResult");
+            }));
     }
 
     @ActivityCallback

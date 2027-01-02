@@ -1175,14 +1175,28 @@ function checkBirthdays(force) {
   try { localStorage.setItem("phonebook.birthdayNotified", key); } catch (e) { }
   const msg = hits.map(h => `${h.c.name}'s birthday is ${h.when}`).join(" · ");
   toast("🎂 " + msg);
-  if ("Notification" in window && Notification.permission === "granted") {
+  const np = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.NotifyPlugin;
+  if (np && np.show) {
+    np.show({ title: "Birthday reminder", body: msg }).catch(() => {});
+  } else if ("Notification" in window && Notification.permission === "granted") {
     try { new Notification("Birthday reminder", { body: msg, icon: "icons/icon-192.png" }); } catch (e) { }
   }
+}
+
+function notifyPlugin() {
+  return (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.NotifyPlugin) || null;
 }
 
 function updateBirthdayBtn() {
   const btn = $("birthdayBtn");
   if (!btn) return;
+  const np = notifyPlugin();
+  if (np && np.checkPermission) {
+    np.checkPermission().then(r => {
+      btn.textContent = (r && r.granted) ? "Birthday reminders on" : "Enable birthday reminders";
+    }).catch(() => {});
+    return;
+  }
   btn.textContent = ("Notification" in window && Notification.permission === "granted")
     ? "Birthday reminders on"
     : "Enable birthday reminders";
@@ -1190,6 +1204,15 @@ function updateBirthdayBtn() {
 
 if ($("birthdayBtn")) {
   $("birthdayBtn").onclick = () => {
+    const np = notifyPlugin();
+    if (np && np.requestPermission) {
+      np.requestPermission().then(r => {
+        updateBirthdayBtn();
+        if (r && r.granted) { toast("Birthday reminders enabled"); checkBirthdays(true); }
+        else toast("Notification permission denied");
+      }).catch(() => toast("Could not request notification permission"));
+      return;
+    }
     if (!("Notification" in window)) { toast("Notifications are not supported on this device"); return; }
     Notification.requestPermission().then(perm => {
       updateBirthdayBtn();

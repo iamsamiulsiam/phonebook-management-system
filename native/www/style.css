@@ -1683,8 +1683,8 @@ svg {
 }
 
 .dialpad-matches {
-  min-height: 58px;
-  max-height: 150px;
+  height: 120px;
+  flex: none;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

@@ -416,9 +416,24 @@ $("reportBtn").onclick = () => $("reportBg").classList.add("open");
   const cp = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CallPlugin;
   if (cp && cp.requestDefaultDialer) {
     $("defaultDialerWrap").style.display = "";
-    $("defaultDialerBtn").onclick = () => cp.requestDefaultDialer()
-      .then(r => { if (r && r.isDefault) toast("Already the default phone app"); })
+    const askDefault = () => cp.requestDefaultDialer()
+      .then(r => {
+        if (r && r.isDefault) toast("Already the default phone app");
+        else if (r && r.settings) toast("Choose Phonebook as the Phone app");
+      })
       .catch(() => toast("Could not open default-app settings"));
+    $("defaultDialerBtn").onclick = askDefault;
+    // First launch: ask to become the default phone app.
+    if (!localStorage.getItem("phonebook.defaultAsked")) {
+      try { localStorage.setItem("phonebook.defaultAsked", "1"); } catch (e) { }
+      setTimeout(() => {
+        if (cp.isDefaultDialer) {
+          cp.isDefaultDialer()
+            .then(r => { if (!r || !r.isDefault) askDefault(); })
+            .catch(() => askDefault());
+        } else askDefault();
+      }, 1000);
+    }
   }
 })();
 $("reportCancel").onclick = () => $("reportBg").classList.remove("open");
