@@ -340,8 +340,8 @@ if (typeof firebase !== "undefined") {
       if (gPlugin) {
         gPlugin.signIn()
           .then(res => auth.signInWithCredential(
-            firebase.auth.GoogleAuthProvider.credential(res.idToken)))
-          .catch(e => toast("Sign-in failed: " + (e.message || e)));
+            firebase.auth.GoogleAuthProvider.credential(res.idToken)).catch(e=>{throw e;}))
+          .catch(e => alert("Sign-in failed: " + (e.message || e)));
       } else {
         auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
           .catch(e => toast("Sign-in failed: " + e.message));

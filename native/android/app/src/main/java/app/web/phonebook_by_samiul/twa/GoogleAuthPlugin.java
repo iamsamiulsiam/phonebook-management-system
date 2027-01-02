@@ -19,46 +19,64 @@ import com.google.android.gms.tasks.Task;
 public class GoogleAuthPlugin extends Plugin {
 
     @PluginMethod
-    public void signIn(PluginCall call) {
-        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(getContext().getString(R.string.web_client_id))
-                .requestEmail()
-                .setAccountName(null)
-                .build();
-        GoogleSignInClient client = GoogleSignIn.getClient(getActivity(), gso);
+    public void signIn(final PluginCall call) {
         try {
-            client.signOut().addOnCompleteListener(t1 -> {
-                try {
-                    if (getActivity() == null) { call.reject("App not ready, try again"); return; }
-                    Intent intent = client.getSignInIntent();
-                    getActivity().runOnUiThread(() -> {
-                        try { startActivityForResult(call, intent, "signInResult"); }
-                        catch (Exception e) { call.reject("Google sign-in failed: " + e.getMessage()); }
-                    });
-                } catch (Exception e) { call.reject("Google sign-in failed: " + e.getMessage()); }
+            if (getActivity() == null || getContext() == null) {
+                call.reject("Sign-in error: app not ready, reopen app");
+                return;
+            }
+            String webClientId = getContext().getString(R.string.web_client_id);
+            GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                    .requestIdToken(webClientId)
+                    .requestEmail()
+                    .build();
+            final GoogleSignInClient client = GoogleSignIn.getClient(getContext(), gso);
+            // signOut first so account picker shows; launch picker regardless of signOut result
+            client.signOut().addOnCompleteListener(task -> launchPicker(call, client));
+        } catch (Throwable e) {
+            call.reject("Sign-in error: " + e.getClass().getSimpleName() + " " + e.getMessage());
+        }
+    }
+
+    private void launchPicker(final PluginCall call, final GoogleSignInClient client) {
+        try {
+            final Activity activity = getActivity();
+            if (activity == null) { call.reject("Sign-in error: app not ready, reopen app"); return; }
+            final Intent intent = client.getSignInIntent();
+            activity.runOnUiThread(() -> {
+                try { startActivityForResult(call, intent, "signInResult"); }
+                catch (Throwable e) { call.reject("Sign-in error: cannot open picker " + e.getMessage()); }
             });
-        } catch (Exception e) { call.reject("Google sign-in failed: " + e.getMessage()); }
+        } catch (Throwable e) {
+            call.reject("Sign-in error: " + e.getClass().getSimpleName() + " " + e.getMessage());
+        }
     }
 
     @ActivityCallback
     public void signInResult(PluginCall call, androidx.activity.result.ActivityResult result) {
         if (call == null) return;
-        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
-            call.reject("Google sign-in cancelled");
-            return;
-        }
         try {
+            if (result.getData() == null) {
+                call.reject("Sign-in cancelled (code " + result.getResultCode() + ")");
+                return;
+            }
             Task<GoogleSignInAccount> task =
                     GoogleSignIn.getSignedInAccountFromIntent(result.getData());
             GoogleSignInAccount account = task.getResult(ApiException.class);
-            if (account == null || account.getIdToken() == null) { call.reject("Google sign-in failed: no token"); return; }
+            if (account == null || account.getIdToken() == null) {
+                call.reject("Sign-in error: no token returned");
+                return;
+            }
             JSObject ret = new JSObject();
             ret.put("idToken", account.getIdToken());
             ret.put("email", account.getEmail());
             ret.put("name", account.getDisplayName());
             call.resolve(ret);
-        } catch (Exception e) {
-            call.reject("Google sign-in failed: " + e.getMessage());
+        } catch (ApiException e) {
+            // 10=developer error(SHA/package), 12501=cancelled, 7=network, 12500=failed
+            call.reject("Sign-in error code " + e.getStatusCode() + ": " + e.getMessage());
+        } catch (Throwable e) {
+            call.reject("Sign-in error: " + e.getClass().getSimpleName() + " " + e.getMessage());
         }
     }
 }
