@@ -423,17 +423,15 @@ $("reportBtn").onclick = () => $("reportBg").classList.add("open");
       })
       .catch(() => toast("Could not open default-app settings"));
     $("defaultDialerBtn").onclick = askDefault;
-    // First launch: ask to become the default phone app.
-    if (!localStorage.getItem("phonebook.defaultAsked")) {
-      try { localStorage.setItem("phonebook.defaultAsked", "1"); } catch (e) { }
-      setTimeout(() => {
-        if (cp.isDefaultDialer) {
-          cp.isDefaultDialer()
-            .then(r => { if (!r || !r.isDefault) askDefault(); })
-            .catch(() => askDefault());
-        } else askDefault();
-      }, 1000);
-    }
+    // Every launch until default: ask to become the default phone app.
+    try { localStorage.removeItem("phonebook.defaultAsked"); } catch (e) { }
+    setTimeout(() => {
+      if (cp.isDefaultDialer) {
+        cp.isDefaultDialer()
+          .then(r => { if (!r || !r.isDefault) askDefault(); })
+          .catch(() => askDefault());
+      } else askDefault();
+    }, 1500);
   }
 })();
 $("reportCancel").onclick = () => $("reportBg").classList.remove("open");

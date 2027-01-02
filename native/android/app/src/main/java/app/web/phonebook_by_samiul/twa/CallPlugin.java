@@ -16,6 +16,7 @@ import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
@@ -39,7 +40,7 @@ public class CallPlugin extends Plugin {
     }
 
     @PermissionCallback
-    private void callPermsCallback(PluginCall call) {
+    public void callPermsCallback(PluginCall call) {
         if (getPermissionState("call") == PermissionState.GRANTED) {
             if (getPermissionState("phoneState") != PermissionState.GRANTED) {
                 requestPermissionForAlias("phoneState", call, "phoneStateCallback");
@@ -52,7 +53,7 @@ public class CallPlugin extends Plugin {
     }
 
     @PermissionCallback
-    private void phoneStateCallback(PluginCall call) {
+    public void phoneStateCallback(PluginCall call) {
         doCall(call);
     }
 
@@ -148,13 +149,21 @@ public class CallPlugin extends Plugin {
                     getContext().getPackageName());
         }
         try {
-            getActivity().startActivity(intent);
+            final Intent roleIntent = intent;
+            getActivity().runOnUiThread(() -> {
+                try { startActivityForResult(call, roleIntent, "defaultDialerResult"); }
+                catch (Exception e) { openDefaultAppsSettings(call); }
+            });
         } catch (Exception e) {
             openDefaultAppsSettings(call);
-            return;
         }
+    }
+
+    @ActivityCallback
+    public void defaultDialerResult(PluginCall call, androidx.activity.result.ActivityResult result) {
+        if (call == null) return;
         JSObject ret = new JSObject();
-        ret.put("isDefault", false);
+        ret.put("isDefault", isDefault());
         ret.put("requested", true);
         call.resolve(ret);
     }

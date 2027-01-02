@@ -50,7 +50,7 @@ public class NotifyPlugin extends Plugin {
     }
 
     @PermissionCallback
-    private void notifyPermsCallback(PluginCall call) {
+    public void notifyPermsCallback(PluginCall call) {
         JSObject ret = new JSObject();
         ret.put("granted", getPermissionState("notify") == PermissionState.GRANTED || granted());
         call.resolve(ret);

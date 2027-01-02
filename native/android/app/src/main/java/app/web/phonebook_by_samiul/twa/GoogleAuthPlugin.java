@@ -26,17 +26,22 @@ public class GoogleAuthPlugin extends Plugin {
                 .setAccountName(null)
                 .build();
         GoogleSignInClient client = GoogleSignIn.getClient(getActivity(), gso);
-        // Sign out + revoke first so the account picker always shows
-        // (signOut alone silently reuses the last account).
-        client.signOut().addOnCompleteListener(t1 ->
-            client.revokeAccess().addOnCompleteListener(t2 -> {
-                Intent intent = client.getSignInIntent();
-                startActivityForResult(call, intent, "signInResult");
-            }));
+        try {
+            client.signOut().addOnCompleteListener(t1 -> {
+                try {
+                    if (getActivity() == null) { call.reject("App not ready, try again"); return; }
+                    Intent intent = client.getSignInIntent();
+                    getActivity().runOnUiThread(() -> {
+                        try { startActivityForResult(call, intent, "signInResult"); }
+                        catch (Exception e) { call.reject("Google sign-in failed: " + e.getMessage()); }
+                    });
+                } catch (Exception e) { call.reject("Google sign-in failed: " + e.getMessage()); }
+            });
+        } catch (Exception e) { call.reject("Google sign-in failed: " + e.getMessage()); }
     }
 
     @ActivityCallback
-    private void signInResult(PluginCall call, androidx.activity.result.ActivityResult result) {
+    public void signInResult(PluginCall call, androidx.activity.result.ActivityResult result) {
         if (call == null) return;
         if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
             call.reject("Google sign-in cancelled");
@@ -46,13 +51,14 @@ public class GoogleAuthPlugin extends Plugin {
             Task<GoogleSignInAccount> task =
                     GoogleSignIn.getSignedInAccountFromIntent(result.getData());
             GoogleSignInAccount account = task.getResult(ApiException.class);
+            if (account == null || account.getIdToken() == null) { call.reject("Google sign-in failed: no token"); return; }
             JSObject ret = new JSObject();
             ret.put("idToken", account.getIdToken());
             ret.put("email", account.getEmail());
             ret.put("name", account.getDisplayName());
             call.resolve(ret);
-        } catch (ApiException e) {
-            call.reject("Google sign-in failed: " + e.getStatusCode());
+        } catch (Exception e) {
+            call.reject("Google sign-in failed: " + e.getMessage());
         }
     }
 }
