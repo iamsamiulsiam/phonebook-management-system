@@ -172,9 +172,11 @@ svg {
   background: var(--surface-1);
 }
 
-.brand-logo svg {
+.brand-logo svg, .brand-logo img {
   width: 34px;
   height: 34px;
+  border-radius: 9px;
+  display: block;
 }
 
 .brand-title {
@@ -253,28 +255,8 @@ svg {
   height: 34px;
 }
 
-.search-mode-select {
-  border: 1px solid var(--outline);
-  background: var(--bg-sheet);
-  color: var(--txt-2);
-  border-radius: 18px;
-  padding: 5px 10px;
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  outline: none;
-  flex-shrink: 0;
-  transition: background .15s, border-color .15s;
-}
 
-.search-mode-select:hover {
-  background: var(--surface-1);
-  border-color: var(--outline-strong);
-}
 
-.search-mode-select:focus {
-  border-color: var(--primary);
-}
 
 .topbar-right {
   margin-left: auto;
@@ -746,6 +728,14 @@ svg {
   flex-shrink: 0;
   letter-spacing: .2px;
   user-select: none;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
 }
 
 .avatar.lg {
@@ -1410,6 +1400,15 @@ svg {
   font-size: 36px;
   font-weight: 500;
   transition: background .2s, color .2s;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.modal-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .m3-form {
@@ -1733,19 +1732,34 @@ svg {
   align-items: center;
   border-bottom: 1px solid var(--line);
   padding: 6px 2px 10px;
+  height: 58px;
+  box-sizing: border-box;
 }
 
 .dial-display {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   outline: none;
   font-size: 28px;
+  line-height: 36px;
+  height: 40px;
   font-weight: 400;
   text-align: center;
   letter-spacing: 1.5px;
   color: var(--txt);
   width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.dial-display::placeholder {
+  font-size: 28px;
+  line-height: 36px;
 }
 
 .dial-grid {
@@ -1906,7 +1920,7 @@ svg {
   .brand-title {
     display: none;
   }
-  .brand-logo svg {
+  .brand-logo svg, .brand-logo img {
     width: 30px;
     height: 30px;
   }
@@ -1925,12 +1939,7 @@ svg {
     min-width: 0;
     font-size: 14px;
   }
-  .search-mode-select {
-    max-width: 72px;
-    padding: 4px 4px;
-    font-size: 11px;
-  }
-  .topbar-right {
+    .topbar-right {
     flex-shrink: 0;
   }
   #authBtn {

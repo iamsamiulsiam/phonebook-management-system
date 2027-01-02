@@ -123,19 +123,12 @@ const KEY = "phonebook.v1";
 const THEME_KEY = "phonebook.theme";
 const LAYOUT_KEY = "phonebook.layout";
 
-const SEED = [
-  { id: 1, name: "Samiul Islam", phone: "01712345678", email: "samiul@diu.edu.bd", address: "Daffodil Smart City, Savar", category: "University", birthday: "01-01-2005", favorite: true, emergency: false, callCount: 12 },
-  { id: 2, name: "Sakib Hasan", phone: "01812345679", email: "sakib@gmail.com", address: "Dhaka", category: "Friends", birthday: "02-02-2005", favorite: false, emergency: false, callCount: 8 },
-  { id: 3, name: "Sadman Sakib", phone: "01912345680", email: "sadman@gmail.com", address: "Dhaka", category: "Friends", birthday: "03-03-2005", favorite: false, emergency: false, callCount: 5 },
-  { id: 4, name: "Farzana Biswas", phone: "01612345681", email: "farzana@diu.edu.bd", address: "Savar", category: "University", birthday: "04-04-2005", favorite: true, emergency: true, callCount: 10 },
-  { id: 5, name: "Abir Hasan", phone: "01512345682", email: "abir@gmail.com", address: "Dhaka", category: "University", birthday: "05-05-2005", favorite: false, emergency: false, callCount: 3 },
-  { id: 6, name: "Tanvir Ahmed", phone: "01312345683", email: "tanvir@gmail.com", address: "Dhaka", category: "Work", birthday: "06-06-2005", favorite: false, emergency: false, callCount: 7 }
-];
+const SEED = [];
 
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
 if (!state || !Array.isArray(state.contacts)) {
-  state = { contacts: JSON.parse(JSON.stringify(SEED)), deleted: [], recentCalls: [], nextId: 7 };
+  state = { contacts: JSON.parse(JSON.stringify(SEED)), deleted: [], recentCalls: [], nextId: 1 };
 }
 
 let view = "contacts";
@@ -221,47 +214,58 @@ let lastSearchMeta = null;
 
 function searched(list) {
   const q = $("search").value.trim();
-  const mode = $("searchMode").value;
   const cat = $("categoryFilter").value || "All";
   let out = list;
   if (cat !== "All") out = out.filter(c => c.category === cat);
   lastSearchMeta = null;
   $("searchClearBtn").hidden = !q;
-
   if (!q) return out;
 
   const t0 = performance.now();
-  let result = out;
-  let algoName = "All fields";
+  const ql = q.toLowerCase();
+  const digits = q.replace(/\D/g, "");
 
-  if (mode === "hash") {
-    algoName = "Hash Table · O(1)";
-    const map = new Map(state.contacts.map(c => [c.phone, c]));
-    const hit = map.get(q);
-    result = hit && out.includes(hit) ? [hit] : [];
-  } else if (mode === "trie") {
-    algoName = "Trie + Levenshtein · O(L)";
-    const trie = new Trie();
-    state.contacts.forEach(c => {
-      trie.insert(c.name, c.id);
-      c.name.split(/\s+/).forEach(w => trie.insert(w, c.id));
-    });
-    const ids = new Set(trie.prefix(q));
-    result = out.filter(c => ids.has(c.id) || c.name.split(/\s+/).some(w => levenshtein(w, q) <= 2));
-  } else if (mode === "kmp") {
-    algoName = "KMP Substring · O(N+M)";
-    result = out.filter(c => kmpSearch(c.name, q) || kmpSearch(c.phone, q) || kmpSearch(c.email, q));
-  } else {
-    const ql = q.toLowerCase();
-    result = out.filter(c => [c.name, c.phone, c.email, c.address, c.category].join(" ").toLowerCase().includes(ql));
+  // Trie prefix (name + each word)
+  const trie = new Trie();
+  state.contacts.forEach(c => {
+    trie.insert(c.name, c.id);
+    c.name.split(/\s+/).forEach(w => trie.insert(w, c.id));
+  });
+  const trieIds = new Set(trie.prefix(q));
+  // Hash exact phone lookup
+  const hashHit = new Map(state.contacts.map(c => [c.phone, c])).get(q);
+
+  const scored = [];
+  for (const c of out) {
+    let score = 0;
+    const phoneDigits = String(c.phone || "").replace(/\D/g, "");
+    if (hashHit && c.id === hashHit.id) score = Math.max(score, 100);
+    if (digits.length >= 4 && phoneDigits.endsWith(digits)) score = Math.max(score, 95);
+    else if (digits.length >= 3 && phoneDigits.includes(digits)) score = Math.max(score, 80);
+    const words = c.name.toLowerCase().split(/\s+/);
+    if (c.name.toLowerCase() === ql) score = Math.max(score, 98);
+    else if (words.some(w => w.startsWith(ql))) score = Math.max(score, 90);
+    if (trieIds.has(c.id)) score = Math.max(score, 85);
+    if (kmpSearch(c.name, q)) score = Math.max(score, 75);
+    if (kmpSearch(c.phone, q) || kmpSearch(c.email, q)) score = Math.max(score, 70);
+    if ([c.name, c.phone, c.email, c.address, c.category].join(" ").toLowerCase().includes(ql)) score = Math.max(score, 60);
+    // Fuzzy (Levenshtein) for typo tolerance
+    if (ql.length >= 3) {
+      const limit = ql.length <= 4 ? 1 : 2;
+      const dist = Math.min(...words.map(w => levenshtein(w, ql)), levenshtein(c.name.toLowerCase(), ql));
+      if (dist <= limit) score = Math.max(score, 55 - dist * 5);
+    }
+    if (score > 0) scored.push({ c, score });
   }
+  const result = mergeSort(scored, (a, b) => b.score - a.score || a.c.name.localeCompare(b.c.name)).map(x => x.c);
 
   const ms = performance.now() - t0;
-  lastSearchMeta = { q, algoName, count: result.length, ms: ms < 0.01 ? "<0.01" : ms.toFixed(2) };
+  lastSearchMeta = { q, algoName: "Smart search", count: result.length, ms: ms < 0.01 ? "<0.01" : ms.toFixed(2) };
   return result;
 }
 
 function sorted(list) {
+  if ($("search").value.trim()) return list; // already ranked by smart search
   const s = $("sortSel").value;
   if (s === "za") return mergeSort(list, (a, b) => b.name.localeCompare(a.name));
   if (s === "calls") return mergeSort(list, (a, b) => b.callCount - a.callCount);
@@ -359,7 +363,10 @@ function renderNav() {
 }
 
 /* ============ Contact Row & Card Markup ============ */
-function avatarHtml(name, cls = "") {
+function avatarHtml(name, cls = "", photo = "") {
+  if (photo && String(photo).startsWith("data:image/")) {
+    return `<div class="avatar ${cls}"><img src="${esc(photo)}" alt=""></div>`;
+  }
   return `<div class="avatar ${cls}" style="background:${avatarColor(name)}">${esc(initials(name))}</div>`;
 }
 
@@ -379,7 +386,7 @@ function contactRow(c, deletedMode) {
   return `
     <div class="contact-row ${deletedMode ? "always-actions" : ""}" onclick="${deletedMode ? "" : `openDetail(${c.id})`}">
       <div class="col-name">
-        ${avatarHtml(c.name)}
+        ${avatarHtml(c.name, "", c.photo)}
         <div class="name-stack">
           <div class="c-name">
             <span>${esc(c.name)}</span>
@@ -403,7 +410,7 @@ function contactCard(c, deletedMode) {
   return `
     <div class="m3-card" onclick="${deletedMode ? "" : `openDetail(${c.id})`}">
       <div class="m3-card-top">
-        ${avatarHtml(c.name, "md")}
+        ${avatarHtml(c.name, "md", c.photo)}
         <div class="m3-card-title">
           <h3>${esc(c.name)}</h3>
           <div class="phone">${esc(c.phone)}</div>
@@ -535,7 +542,7 @@ function render() {
         ${top.length ? top.map((c, i) => `
           <div class="list-item" onclick="openDetail(${c.id})">
             <div class="rank-circle ${i === 0 ? "top1" : ""}">${i + 1}</div>
-            ${avatarHtml(c.name)}
+            ${avatarHtml(c.name, "", c.photo)}
             <div class="list-item-main">
               <div class="li-title">${esc(c.name)}</div>
               <div class="li-sub">${esc(c.phone)} · ${c.callCount} calls</div>
@@ -555,7 +562,7 @@ function render() {
           const c = byId(r.id);
           return `
             <div class="list-item" onclick="${c ? `openDetail(${c.id})` : ""}">
-              ${avatarHtml(r.name)}
+              ${avatarHtml(r.name, "", c ? c.photo : "")}
               <div class="list-item-main">
                 <div class="li-title">${esc(r.name)}</div>
                 <div class="li-sub">${esc(r.phone)} · ${esc(r.time)}</div>
@@ -626,7 +633,7 @@ function render() {
           <button class="tool-card warn" onclick="resetDemo()">
             <div class="tool-icon">${ICONS.reset}</div>
             <h3>Reset sample data</h3>
-            <p>Restore the default 6 university sample contacts.</p>
+            <p>Clear all contacts and start fresh.</p>
           </button>
         </div>
         <div id="toolResult" style="margin-top:16px"></div>
@@ -677,7 +684,7 @@ function openDetail(id) {
     </div>
 
     <div class="detail-hero">
-      ${avatarHtml(c.name, "lg")}
+      ${avatarHtml(c.name, "lg", c.photo)}
       <div class="detail-name">${esc(c.name)}</div>
       <div class="detail-badges">
         <span class="label-pill">${esc(c.category)}</span>
@@ -795,7 +802,7 @@ function updateDialMatches() {
   if (matches.length) {
     box.innerHTML = matches.map(c => `
       <button type="button" class="dial-match-row" onclick="simulateCall(${c.id});closeDialpad()">
-        ${avatarHtml(c.name)}
+        ${avatarHtml(c.name, "", c.photo)}
         <div class="dm-info">
           <div class="dm-name">${esc(c.name)}</div>
           <div class="dm-phone">${esc(c.phone)}</div>
@@ -978,13 +985,13 @@ $("restoreFile").addEventListener("change", e => {
 });
 
 function resetDemo() {
-  if (!confirm("Reset everything back to the 6 sample contacts?")) return;
-  state = { contacts: JSON.parse(JSON.stringify(SEED)), deleted: [], recentCalls: [], nextId: 7 };
+  if (!confirm("Clear all contacts and start fresh?")) return;
+  state = { contacts: JSON.parse(JSON.stringify(SEED)), deleted: [], recentCalls: [], nextId: 1 };
   save();
   view = "contacts";
   $("categoryFilter").value = "All";
   render();
-  toast("Sample contacts restored");
+  toast("Phonebook cleared");
 }
 
 function runBenchmark() {
@@ -1021,10 +1028,16 @@ function runBenchmark() {
 }
 
 /* ============ Add / Edit Modal ============ */
+let pendingPhoto = "";
+
 function updateAvatarPreview() {
   const n = $("f_name").value.trim();
   const pv = $("modalAvatarPreview");
-  if (n) {
+  if (pendingPhoto) {
+    pv.innerHTML = `<img src="${esc(pendingPhoto)}" alt="">`;
+    pv.style.background = "";
+    pv.style.color = "";
+  } else if (n) {
     pv.textContent = initials(n);
     pv.style.background = avatarColor(n);
     pv.style.color = "#fff";
@@ -1036,8 +1049,36 @@ function updateAvatarPreview() {
 }
 $("f_name").addEventListener("input", updateAvatarPreview);
 
+$("modalAvatarPreview").addEventListener("click", () => $("f_photo").click());
+$("modalAvatarPreview").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("f_photo").click(); }
+});
+$("f_photo").addEventListener("change", e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const size = Math.min(256, img.naturalWidth, img.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    canvas.getContext("2d").drawImage(img,
+      (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side,
+      0, 0, size, size);
+    pendingPhoto = canvas.toDataURL("image/jpeg", 0.85);
+    URL.revokeObjectURL(url);
+    updateAvatarPreview();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("Could not load that photo"); };
+  img.src = url;
+});
+
 function openCreate() {
   editingId = null;
+  pendingPhoto = "";
   $("contactForm").reset();
   $("modalTitle").textContent = "Create contact";
   updateAvatarPreview();
@@ -1055,6 +1096,7 @@ function openEdit(id) {
   $("f_address").value = c.address || "";
   $("f_category").value = c.category;
   $("f_birthday").value = c.birthday || "";
+  pendingPhoto = c.photo || "";
   $("f_favorite").checked = !!c.favorite;
   $("f_emergency").checked = !!c.emergency;
   $("modalTitle").textContent = "Edit contact";
@@ -1066,6 +1108,7 @@ function openEdit(id) {
 function closeModal() {
   $("modalBg").classList.remove("open");
   editingId = null;
+  pendingPhoto = "";
   $("contactForm").reset();
 }
 
@@ -1085,7 +1128,8 @@ $("contactForm").addEventListener("submit", e => {
     category: $("f_category").value,
     birthday: $("f_birthday").value.trim(),
     favorite: $("f_favorite").checked,
-    emergency: $("f_emergency").checked
+    emergency: $("f_emergency").checked,
+    photo: pendingPhoto || ""
   };
   if (state.contacts.some(c => c.phone === data.phone && c.id !== editingId)) {
     toast("Duplicate: this phone number already exists");
@@ -1103,6 +1147,58 @@ $("contactForm").addEventListener("submit", e => {
   closeModal();
   render();
 });
+
+/* ============ Birthday reminders ============ */
+function parseBirthday(value) {
+  const m = String(value || "").trim().match(/^(\d{1,4})[-\/](\d{1,2})[-\/](\d{1,4})$/);
+  if (!m) return null;
+  let day, month;
+  if (m[1].length === 4) { month = +m[2]; day = +m[3]; }
+  else { day = +m[1]; month = +m[2]; }
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return { day, month };
+}
+
+function checkBirthdays(force) {
+  const now = new Date();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const hits = [];
+  state.contacts.forEach(c => {
+    const b = parseBirthday(c.birthday);
+    if (!b) return;
+    if (b.day === now.getDate() && b.month === now.getMonth() + 1) hits.push({ c, when: "today" });
+    else if (b.day === tomorrow.getDate() && b.month === tomorrow.getMonth() + 1) hits.push({ c, when: "tomorrow" });
+  });
+  if (!hits.length) return;
+  const key = now.toDateString() + "|" + hits.map(h => h.c.id + h.when).join(",");
+  if (!force && localStorage.getItem("phonebook.birthdayNotified") === key) return;
+  try { localStorage.setItem("phonebook.birthdayNotified", key); } catch (e) { }
+  const msg = hits.map(h => `${h.c.name}'s birthday is ${h.when}`).join(" · ");
+  toast("🎂 " + msg);
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("Birthday reminder", { body: msg, icon: "icons/icon-192.png" }); } catch (e) { }
+  }
+}
+
+function updateBirthdayBtn() {
+  const btn = $("birthdayBtn");
+  if (!btn) return;
+  btn.textContent = ("Notification" in window && Notification.permission === "granted")
+    ? "Birthday reminders on"
+    : "Enable birthday reminders";
+}
+
+if ($("birthdayBtn")) {
+  $("birthdayBtn").onclick = () => {
+    if (!("Notification" in window)) { toast("Notifications are not supported on this device"); return; }
+    Notification.requestPermission().then(perm => {
+      updateBirthdayBtn();
+      if (perm === "granted") { toast("Birthday reminders enabled"); checkBirthdays(true); }
+      else toast("Notification permission denied");
+    }).catch(() => toast("Could not request notification permission"));
+  };
+  updateBirthdayBtn();
+}
 
 /* ============ Shell Controls ============ */
 function closeDrawer() {
@@ -1164,8 +1260,9 @@ document.addEventListener("keydown", e => {
 });
 
 $("search").addEventListener("input", render);
-["searchMode", "categoryFilter", "sortSel"].forEach(id => {
+["categoryFilter", "sortSel"].forEach(id => {
   $(id).addEventListener("change", render);
 });
 
 render();
+checkBirthdays();

@@ -4,4 +4,5 @@
     <string name="title_activity_main">Phonebook</string>
     <string name="package_name">app.web.phonebook_by_samiul.twa</string>
     <string name="custom_url_scheme">app.web.phonebook_by_samiul.twa</string>
+    <string name="web_client_id">346872394837-fvk1tg9p45q4pgr1vigfkmqj0jehng8b.apps.googleusercontent.com</string>
 </resources>
